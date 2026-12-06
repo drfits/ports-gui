@@ -1,0 +1,230 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ProgressIndicator?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.TextFlow?>
+
+<ScrollPane xmlns="http://javafx.com/javafx"
+            xmlns:fx="http://javafx.com/fxml"
+            fx:id="guardScreen"
+            fx:controller="com.drfits.ports.portsgui.ui.guard.GuardController"
+            fitToWidth="true" hbarPolicy="NEVER" vbarPolicy="AS_NEEDED"
+            styleClass="guard-scroll">
+    <VBox fx:id="guardPage" styleClass="guard-page" spacing="0">
+        <padding>
+            <Insets top="0" right="16" bottom="22" left="16"/>
+        </padding>
+
+        <HBox fx:id="guardToolbar" styleClass="guard-toolbar" alignment="CENTER_RIGHT" spacing="0">
+            <Button fx:id="guardRefreshButton" styleClass="tb-icon" mnemonicParsing="false"
+                    onAction="#onRefreshProbes"/>
+        </HBox>
+
+        <HBox fx:id="guardSummary" styleClass="guard-summary" spacing="10"
+              alignment="CENTER_LEFT">
+            <Label fx:id="guardSummaryIcon" styleClass="guard-summary-icon"/>
+            <VBox spacing="1">
+                <Label fx:id="guardSummaryText" styleClass="guard-summary-verdict"/>
+                <Label fx:id="guardSummaryChecked" styleClass="guard-summary-age"
+                       visible="false" managed="false"/>
+            </VBox>
+        </HBox>
+
+        <VBox fx:id="environmentSection" styleClass="guard-section" spacing="0">
+            <HBox styleClass="guard-section-head" spacing="8" alignment="CENTER_LEFT">
+                <Label fx:id="environmentTitle" styleClass="guard-section-title"/>
+            </HBox>
+            <Label fx:id="environmentPending" styleClass="guard-section-pending" wrapText="true"/>
+            <GridPane fx:id="environmentFacts" styleClass="guard-facts" hgap="20" vgap="8">
+                <columnConstraints>
+                    <ColumnConstraints percentWidth="33.333"/>
+                    <ColumnConstraints percentWidth="33.333"/>
+                    <ColumnConstraints percentWidth="33.333"/>
+                </columnConstraints>
+                <VBox styleClass="guard-fact" spacing="2" GridPane.columnIndex="0"
+                      GridPane.rowIndex="0">
+                    <Label fx:id="environmentMacOsLabel" styleClass="guard-fact-label"/>
+                    <Label fx:id="environmentMacOsValue" styleClass="guard-fact-value"
+                           wrapText="true"/>
+                </VBox>
+                <VBox styleClass="guard-fact" spacing="2" GridPane.columnIndex="1"
+                      GridPane.rowIndex="0">
+                    <Label fx:id="environmentMacPortsLabel" styleClass="guard-fact-label"/>
+                    <Label fx:id="environmentMacPortsValue" styleClass="guard-fact-value"
+                           wrapText="true"/>
+                </VBox>
+                <VBox styleClass="guard-fact" spacing="2" GridPane.columnIndex="2"
+                      GridPane.rowIndex="0">
+                    <Label fx:id="environmentXcodeLabel" styleClass="guard-fact-label"/>
+                    <Label fx:id="environmentXcodeValue" styleClass="guard-fact-value"
+                           wrapText="true"/>
+                </VBox>
+                <VBox styleClass="guard-fact" spacing="2" GridPane.columnIndex="0"
+                      GridPane.rowIndex="1">
+                    <Label fx:id="environmentPortIndexLabel" styleClass="guard-fact-label"/>
+                    <Label fx:id="environmentPortIndexValue" styleClass="guard-fact-value"
+                           wrapText="true"/>
+                </VBox>
+                <VBox styleClass="guard-fact" spacing="2" GridPane.columnIndex="1"
+                      GridPane.rowIndex="1">
+                    <Label fx:id="environmentTclLabel" styleClass="guard-fact-label"/>
+                    <Label fx:id="environmentTclValue" styleClass="guard-fact-value"
+                           wrapText="true"/>
+                </VBox>
+                <VBox styleClass="guard-fact" spacing="2" GridPane.columnIndex="2"
+                      GridPane.rowIndex="1">
+                    <Label fx:id="environmentShellLabel" styleClass="guard-fact-label"/>
+                    <Label fx:id="environmentShellValue" styleClass="guard-fact-value"
+                           wrapText="true"/>
+                </VBox>
+            </GridPane>
+        </VBox>
+
+        <VBox fx:id="compatibilitySection" styleClass="guard-section" spacing="0">
+            <HBox styleClass="guard-section-head" spacing="8" alignment="CENTER_LEFT">
+                <Label fx:id="compatibilityTitle" styleClass="guard-section-title"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Label fx:id="compatibilityState" styleClass="guard-section-state"/>
+            </HBox>
+            <Label fx:id="compatibilityExplanation" styleClass="guard-section-lead"
+                   wrapText="true"/>
+            <GridPane fx:id="compatibilityFacts" styleClass="guard-facts" hgap="20" vgap="8">
+                <columnConstraints>
+                    <ColumnConstraints percentWidth="33.333"/>
+                    <ColumnConstraints percentWidth="33.333"/>
+                    <ColumnConstraints percentWidth="33.333"/>
+                </columnConstraints>
+                <VBox styleClass="guard-fact" spacing="2" GridPane.columnIndex="0"
+                      GridPane.rowIndex="0">
+                    <Label fx:id="compatibilityHostOsLabel" styleClass="guard-fact-label"/>
+                    <Label fx:id="compatibilityHostOsValue" styleClass="guard-fact-value"
+                           wrapText="true"/>
+                </VBox>
+                <VBox styleClass="guard-fact" spacing="2" GridPane.columnIndex="1"
+                      GridPane.rowIndex="0">
+                    <Label fx:id="compatibilitySdkTargetLabel" styleClass="guard-fact-label"/>
+                    <Label fx:id="compatibilitySdkTargetValue" styleClass="guard-fact-value"
+                           wrapText="true"/>
+                </VBox>
+                <VBox styleClass="guard-fact" spacing="2" GridPane.columnIndex="2"
+                      GridPane.rowIndex="0">
+                    <Label fx:id="compatibilityBasePrefixLabel" styleClass="guard-fact-label"/>
+                    <Label fx:id="compatibilityBasePrefixValue"
+                           styleClass="guard-fact-value guard-fact-mono" wrapText="true"/>
+                </VBox>
+            </GridPane>
+            <Label fx:id="compatibilityNote" styleClass="guard-note" wrapText="true"/>
+        </VBox>
+
+        <VBox fx:id="homebrewSection" styleClass="guard-section" spacing="0">
+            <HBox styleClass="guard-section-head" spacing="8" alignment="CENTER_LEFT">
+                <Label fx:id="homebrewTitle" styleClass="guard-section-title"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Label fx:id="homebrewState" styleClass="guard-section-state"/>
+            </HBox>
+            <Label fx:id="homebrewLoading" styleClass="guard-section-pending" wrapText="true"/>
+            <VBox fx:id="homebrewConflicts" styleClass="guard-conflicts" spacing="0"
+                  visible="false" managed="false">
+                <TableView fx:id="homebrewTable" styleClass="homebrew-table"
+                           fixedCellSize="29" minHeight="0" prefHeight="0">
+                    <columns>
+                        <TableColumn fx:id="homebrewBinaryColumn"
+                                     minWidth="132" prefWidth="132" maxWidth="132"
+                                     sortable="false" reorderable="false"/>
+                        <TableColumn fx:id="homebrewWinningColumn" sortable="false"
+                                     reorderable="false"/>
+                        <TableColumn fx:id="homebrewShadowedColumn" sortable="false"
+                                     reorderable="false"/>
+                    </columns>
+                    <columnResizePolicy>
+                        <TableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/>
+                    </columnResizePolicy>
+                </TableView>
+                <VBox fx:id="homebrewTrace" styleClass="guard-disclosure" spacing="0"
+                      visible="false" managed="false">
+                    <Button fx:id="homebrewTraceToggle" styleClass="guard-disclosure-head"
+                            mnemonicParsing="false" onAction="#onToggleTrace"
+                            maxWidth="Infinity" alignment="CENTER_LEFT"/>
+                    <VBox fx:id="homebrewTraceBody" styleClass="guard-disclosure-body" spacing="5"
+                          visible="false" managed="false">
+                        <VBox fx:id="homebrewTraceLines" styleClass="path-trace" spacing="4"/>
+                        <Label fx:id="homebrewTraceChecked" styleClass="guard-disclosure-text"
+                               wrapText="true"/>
+                        <Label fx:id="homebrewTracePathOrder" styleClass="guard-disclosure-text"
+                               wrapText="true"/>
+                        <Label fx:id="homebrewTraceExplain" styleClass="guard-disclosure-text"
+                               wrapText="true"/>
+                        <Label fx:id="homebrewTraceSnippet"
+                               styleClass="guard-disclosure-snippet" wrapText="true"/>
+                        <Label fx:id="homebrewTraceNote" styleClass="guard-disclosure-note"
+                               wrapText="true"/>
+                    </VBox>
+                </VBox>
+                <Label fx:id="homebrewNote" styleClass="guard-note" wrapText="true"/>
+            </VBox>
+            <HBox fx:id="homebrewCalm" styleClass="guard-calm" spacing="8"
+                  alignment="TOP_LEFT" visible="false" managed="false">
+                <Label fx:id="homebrewCalmIcon" styleClass="guard-calm-icon"/>
+                <VBox spacing="2" HBox.hgrow="ALWAYS">
+                    <Label fx:id="homebrewCalmTitle" styleClass="guard-calm-title" wrapText="true"/>
+                    <Label fx:id="homebrewCalmBody" styleClass="guard-calm-body" wrapText="true"/>
+                </VBox>
+            </HBox>
+        </VBox>
+
+        <VBox fx:id="healthSection" styleClass="guard-section" spacing="0">
+            <HBox styleClass="guard-section-head" spacing="8" alignment="CENTER_LEFT">
+                <Label fx:id="healthTitle" styleClass="guard-section-title"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Label fx:id="healthState" styleClass="guard-section-state"/>
+            </HBox>
+            <HBox fx:id="healthActions" styleClass="guard-actions" spacing="8"
+                  alignment="CENTER_LEFT">
+                <Button fx:id="healthDiagnoseButton" styleClass="accent" mnemonicParsing="false"
+                        onAction="#onRunDiagnose"/>
+                <Button fx:id="healthRepairButton" mnemonicParsing="false" onAction="#onRepair"
+                        visible="false" managed="false"/>
+                <Button fx:id="healthCopyButton" styleClass="guard-quiet-action"
+                        mnemonicParsing="false" onAction="#onCopyDiagnostics"/>
+            </HBox>
+            <Label fx:id="healthSafety" styleClass="guard-note" wrapText="true"/>
+            <HBox fx:id="healthRunning" styleClass="guard-run-line" spacing="8"
+                  alignment="CENTER_LEFT" visible="false" managed="false">
+                <ProgressIndicator fx:id="healthSpinner" styleClass="guard-spinner"
+                                   prefWidth="12" prefHeight="12" minWidth="12" minHeight="12"
+                                   maxWidth="12" maxHeight="12"/>
+                <Label fx:id="healthRunningLabel" styleClass="guard-run-text"/>
+            </HBox>
+            <Label fx:id="healthFailedLead" styleClass="guard-section-lead" wrapText="true"
+                   visible="false" managed="false"/>
+            <Label fx:id="healthFailedNote" styleClass="guard-note" wrapText="true"
+                   visible="false" managed="false"/>
+            <TextFlow fx:id="healthAffected" styleClass="guard-affected"
+                      visible="false" managed="false"/>
+            <Label fx:id="healthResultLine" styleClass="guard-result-line" wrapText="true"/>
+            <VBox fx:id="healthOutput" styleClass="guard-output" spacing="0"
+                  visible="false" managed="false">
+                <Button fx:id="healthOutputToggle" styleClass="guard-output-head"
+                        mnemonicParsing="false" onAction="#onToggleOutput"
+                        maxWidth="Infinity" alignment="CENTER_LEFT"/>
+                <VBox fx:id="healthOutputBody" styleClass="guard-output-body" spacing="0"
+                      visible="false" managed="false">
+                    <TextArea fx:id="healthOutputText" styleClass="guard-output-text"
+                              editable="false" wrapText="false" prefHeight="230"
+                              maxHeight="230"/>
+                </VBox>
+            </VBox>
+        </VBox>
+    </VBox>
+</ScrollPane>

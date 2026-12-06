@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import com.drfits.ports.portsgui.ui.ports.WrappingFlowPane?>
+<?import com.drfits.ports.portsgui.ui.components.SearchField?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.Group?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.CheckBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ProgressIndicator?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.ToggleButton?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns="http://javafx.com/javafx"
+      xmlns:fx="http://javafx.com/fxml"
+      fx:controller="com.drfits.ports.portsgui.ui.ports.PortsController"
+      styleClass="ports-root" spacing="0">
+
+    <WrappingFlowPane fx:id="portsToolbar" hgap="10" vgap="6" alignment="CENTER_LEFT"
+              rowValignment="CENTER" maxWidth="Infinity" styleClass="ports-toolbar">
+        <HBox fx:id="viewSwitch" spacing="0" alignment="CENTER_LEFT"
+              styleClass="view-toggle">
+            <ToggleButton fx:id="installedViewButton" text="Installed"
+                          mnemonicParsing="false"/>
+            <ToggleButton fx:id="outdatedViewButton" text="Updates"
+                          mnemonicParsing="false"/>
+        </HBox>
+        <Region fx:id="toolbarSpacerLeft" minWidth="0"/>
+        <SearchField fx:id="filterSearch" prefWidth="380" minWidth="180" maxWidth="440"/>
+        <Region fx:id="toolbarSpacer" minWidth="0"/>
+        <Button fx:id="checkUpdatesButton" text="Check for Updates" mnemonicParsing="false"
+                onAction="#onCheckForUpdates" styleClass="tb-icon"/>
+        <Button fx:id="cleanButton" text="Reclaim Space…" mnemonicParsing="false"
+                onAction="#onClean" disable="true" styleClass="tb-text"/>
+        <Button fx:id="updateAllButton" text="Update All" mnemonicParsing="false"
+                onAction="#onUpdateAll" styleClass="accent" disable="true"/>
+    </WrappingFlowPane>
+
+    <VBox fx:id="migrationBanner" styleClass="migration-banner" spacing="6"
+          visible="false" managed="false">
+        <padding>
+            <Insets top="10" right="16" bottom="0" left="16"/>
+        </padding>
+        <Label fx:id="migrationTitleLabel" text="macOS Upgrade Detected – Migration Required"
+               styleClass="migration-title" mnemonicParsing="false" wrapText="true"/>
+        <Label fx:id="migrationReasonLabel" styleClass="migration-text"
+               mnemonicParsing="false" wrapText="true"/>
+        <HBox spacing="8" alignment="CENTER_RIGHT">
+            <Button fx:id="recheckButton" text="Re-check" mnemonicParsing="false"
+                    onAction="#onRecheck"/>
+            <Button fx:id="migrateButton" text="Run Migration (sudo port migrate)"
+                    styleClass="accent" mnemonicParsing="false" onAction="#onMigrate"/>
+        </HBox>
+    </VBox>
+
+    <HBox fx:id="tableAndInspector" spacing="0" VBox.vgrow="ALWAYS">
+        <padding>
+            <Insets top="0" right="16" bottom="14" left="16"/>
+        </padding>
+        <VBox fx:id="tableColumn" spacing="0" HBox.hgrow="ALWAYS" minWidth="0">
+            <WrappingFlowPane fx:id="scopeRow" hgap="10" vgap="6" alignment="CENTER_LEFT"
+                              rowValignment="CENTER" styleClass="scope-row">
+                <CheckBox fx:id="requestedOnlyCheck" text="Hide dependencies" mnemonicParsing="false"/>
+                <CheckBox fx:id="activeOnlyCheck" text="Hide old builds" mnemonicParsing="false"/>
+                <ProgressIndicator fx:id="busyIndicator" prefWidth="18" prefHeight="18"
+                                   visible="false"/>
+            </WrappingFlowPane>
+            <TableView fx:id="portsTable" HBox.hgrow="ALWAYS" VBox.vgrow="ALWAYS"
+                       prefWidth="600" styleClass="ports-table">
+                <columns>
+                    <TableColumn fx:id="portColumn" text="Port" minWidth="54" prefWidth="340"
+                                 reorderable="false" sortable="true"/>
+                    <TableColumn fx:id="versionColumn" text="Version" minWidth="168" prefWidth="168"
+                                 reorderable="false" sortable="true"/>
+                    <TableColumn fx:id="installedDateColumn" text="Installed" minWidth="118"
+                                 prefWidth="118" reorderable="false" sortable="true"/>
+                </columns>
+                <placeholder>
+                    <StackPane alignment="CENTER">
+                        <VBox fx:id="emptyState" styleClass="empty-state" alignment="CENTER"
+                              spacing="6">
+                            <Label fx:id="emptyStateIcon" styleClass="empty-state-icon"/>
+                            <Label fx:id="emptyStateTitle" text="No installed ports"
+                                   styleClass="empty-state-title"/>
+                            <Label fx:id="emptyStateText" wrapText="true" styleClass="empty-state-text"
+                                   text="Install a port with MacPorts and refresh this screen."/>
+                            <Button fx:id="emptyStateAction" text="Clear filters" mnemonicParsing="false"
+                                    visible="false" managed="false" styleClass="empty-state-action"
+                                    onAction="#onClearFilters"/>
+                        </VBox>
+                    </StackPane>
+                </placeholder>
+            </TableView>
+        </VBox>
+        <VBox fx:id="inspectorPane" prefWidth="320" minWidth="220" maxWidth="380"
+              minHeight="0" styleClass="inspector-pane" HBox.hgrow="NEVER">
+            <HBox fx:id="inspectorHead" styleClass="inspector-head" spacing="8"
+                  alignment="CENTER_LEFT">
+                <Label fx:id="inspectorName" styleClass="inspector-name" minWidth="0"
+                       maxWidth="Infinity" textOverrun="ELLIPSIS" HBox.hgrow="ALWAYS"/>
+                <Button fx:id="inspectorCollapseButton" mnemonicParsing="false"
+                        styleClass="tb-icon" onAction="#onInspectorCollapse"/>
+            </HBox>
+            <ScrollPane fx:id="inspectorScroll" fitToWidth="true" hbarPolicy="NEVER"
+                        minHeight="0" styleClass="inspector" VBox.vgrow="ALWAYS"/>
+            <VBox fx:id="inspectorActions" styleClass="inspector-actions" spacing="6">
+                <VBox fx:id="inspectorSummaryRow" alignment="CENTER" minHeight="0">
+                    <Label fx:id="inspectorChangeSummary" minWidth="0" maxWidth="Infinity"
+                           alignment="CENTER" textOverrun="ELLIPSIS"
+                           styleClass="inspector-change-summary"/>
+                </VBox>
+                <HBox fx:id="inspectorButtonRow" spacing="8" alignment="CENTER_LEFT">
+                    <Button fx:id="inspectorCancelButton" text="Cancel" mnemonicParsing="false"
+                            onAction="#onInspectorCancel"/>
+                    <Region fx:id="inspectorActionSpacer" minWidth="4" HBox.hgrow="ALWAYS"/>
+                    <Button fx:id="inspectorApplyButton" text="Apply" styleClass="accent"
+                            mnemonicParsing="false" onAction="#onInspectorApply"/>
+                </HBox>
+            </VBox>
+        </VBox>
+        <VBox fx:id="inspectorRail" styleClass="inspector-rail" spacing="4"
+              alignment="TOP_CENTER" visible="false" managed="false" HBox.hgrow="NEVER">
+            <Button fx:id="inspectorOpenButton" mnemonicParsing="false"
+                    styleClass="inspector-rail-button" onAction="#onInspectorOpen"/>
+            <StackPane VBox.vgrow="ALWAYS" alignment="TOP_CENTER">
+                <Group>
+                    <Label fx:id="inspectorRailLabel" rotate="-90"
+                           styleClass="inspector-rail-label"/>
+                </Group>
+            </StackPane>
+        </VBox>
+    </HBox>
+</VBox>

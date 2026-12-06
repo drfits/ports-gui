@@ -1,0 +1,289 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>com.drfits.ports</groupId>
+    <artifactId>ports-gui</artifactId>
+    <version>1</version>
+    <name>Ports GUI</name>
+    <description>Low-memory desktop GUI for MacPorts</description>
+    <url>https://github.com/drfits/ports-gui</url>
+
+    <licenses>
+        <license>
+            <name>Apache License, Version 2.0</name>
+            <url>https://www.apache.org/licenses/LICENSE-2.0.txt</url>
+            <distribution>repo</distribution>
+        </license>
+    </licenses>
+
+    <scm>
+        <connection>scm:git:git://github.com/drfits/ports-gui.git</connection>
+        <developerConnection>scm:git:ssh://git@github.com/drfits/ports-gui.git</developerConnection>
+        <url>https://github.com/drfits/ports-gui</url>
+    </scm>
+
+    <developers>
+        <developer>
+            <id>drfits</id>
+            <name>Evgeniy Fitsner</name>
+        </developer>
+    </developers>
+
+    <properties>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+        <maven.compiler.release>25</maven.compiler.release>
+        <javafx.version>25.0.5.1</javafx.version>
+        <junit.version>5.14.4</junit.version>
+        <testfx.version>4.0.18</testfx.version>
+        <monocle.version>21.0.2</monocle.version>
+        <lombok.version>1.18.48</lombok.version>
+        <atlantafx.version>2.0.1</atlantafx.version>
+        <ikonli.version>12.4.0</ikonli.version>
+        <jackson.version>2.22.4</jackson.version>
+        <main.class>com.drfits.ports.portsgui.Launcher</main.class>
+        <main.module>com.drfits.ports.portsgui</main.module>
+    </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>org.openjfx</groupId>
+            <artifactId>javafx-controls</artifactId>
+            <version>${javafx.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.openjfx</groupId>
+            <artifactId>javafx-fxml</artifactId>
+            <version>${javafx.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>io.github.mkpaz</groupId>
+            <artifactId>atlantafx-base</artifactId>
+            <version>${atlantafx.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.kordamp.ikonli</groupId>
+            <artifactId>ikonli-javafx</artifactId>
+            <version>${ikonli.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.kordamp.ikonli</groupId>
+            <artifactId>ikonli-feather-pack</artifactId>
+            <version>${ikonli.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <version>${lombok.version}</version>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+            <version>${jackson.version}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <version>${junit.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.testfx</groupId>
+            <artifactId>testfx-core</artifactId>
+            <version>${testfx.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.testfx</groupId>
+            <artifactId>testfx-junit5</artifactId>
+            <version>${testfx.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.testfx</groupId>
+            <artifactId>openjfx-monocle</artifactId>
+            <version>${monocle.version}</version>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>3.14.1</version>
+                <configuration>
+                    <release>${maven.compiler.release}</release>
+                    <proc>full</proc>
+                    <annotationProcessorPaths>
+                        <path>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok</artifactId>
+                            <version>${lombok.version}</version>
+                        </path>
+                    </annotationProcessorPaths>
+                    <compilerArgs>
+                        <arg>-Xlint:all,-serial,-processing</arg>
+                    </compilerArgs>
+                </configuration>
+            </plugin>
+
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>3.5.6</version>
+                <configuration>
+                    <!-- Main stays modular; tests run on the classpath so TestFX
+                         and Monocle work without extra module plumbing. -->
+                    <useModulePath>false</useModulePath>
+                    <!-- Tests run on the classpath (unnamed module). JDK 25 gates
+                         native calls behind the native-access switch, so name the module
+                         explicitly; without it JavaFX and FFM print warnings on every run. -->
+                    <argLine>--enable-native-access=ALL-UNNAMED</argLine>
+                    <!-- UI tests dominate the suite and mostly wait on FX pulses, so
+                         separate JVMs scale well. Two forks keep the font/layout caches
+                         warm enough for the geometry assertions; higher counts starve the
+                         5 s wall-clock waits and make layout tests flaky on a busy machine. -->
+                    <forkCount>2</forkCount>
+                    <reuseForks>true</reuseForks>
+                    <!-- A deadlocked fork must fail fast instead of hanging the build. CI runs
+                         the 1150+ UI tests slower than a laptop: a 300 s cap killed a healthy
+                         fork mid-suite, so leave room for a slow runner while still catching a
+                         real deadlock. -->
+                    <forkedProcessTimeoutInSeconds>900</forkedProcessTimeoutInSeconds>
+                    <!-- Monocle 21 (the only release TestFX ships) narrows a reused pixel
+                         buffer when a stage shrinks and then rejects the grown frame from
+                         its render thread. JavaFX swallows the throwable, tests stay green,
+                         and the stack is written straight to stderr. Keep per-class output
+                         in target/surefire-reports instead of flooding the build log. -->
+                    <redirectTestOutputToFile>true</redirectTestOutputToFile>
+                    <systemPropertyVariables>
+                        <testfx.headless>true</testfx.headless>
+                        <testfx.robot>glass</testfx.robot>
+                        <testfx.setup.timeout>5000</testfx.setup.timeout>
+                        <prism.order>sw</prism.order>
+                        <prism.text>t2k</prism.text>
+                        <java.awt.headless>true</java.awt.headless>
+                        <glass.platform>Monocle</glass.platform>
+                        <monocle.platform>Headless</monocle.platform>
+                        <!-- Monocle's default headless framebuffer is 1280x800. A tooltip or
+                             context menu near the edge gets clipped, which lowers the reusable
+                             pixel buffer's limit and makes the next upload throw
+                             BufferOverflowException. A larger framebuffer keeps popups inside. -->
+                        <headless.geometry>2560x1600</headless.geometry>
+                    </systemPropertyVariables>
+                </configuration>
+            </plugin>
+
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-jar-plugin</artifactId>
+                <version>3.5.1</version>
+                <configuration>
+                    <archive>
+                        <manifest>
+                            <mainClass>${main.class}</mainClass>
+                            <addDefaultImplementationEntries>true</addDefaultImplementationEntries>
+                        </manifest>
+                    </archive>
+                </configuration>
+            </plugin>
+
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-enforcer-plugin</artifactId>
+                <version>3.7.0</version>
+                <executions>
+                    <execution>
+                        <id>enforce-build-and-memory-policy</id>
+                        <goals>
+                            <goal>enforce</goal>
+                        </goals>
+                        <configuration>
+                            <rules>
+                                <requireJavaVersion>
+                                    <version>[25,26)</version>
+                                </requireJavaVersion>
+                                <requireMavenVersion>
+                                    <version>[3.9,)</version>
+                                </requireMavenVersion>
+                                <bannedDependencies>
+                                    <message>Low-memory policy: heavy runtime dependencies are banned. Add one only through an approved backlog item with a measured memory delta.</message>
+                                    <excludes>
+                                        <exclude>org.springframework:*</exclude>
+                                        <exclude>com.google.inject:*</exclude>
+                                        <exclude>org.hibernate:*</exclude>
+                                        <exclude>org.openjfx:javafx-web</exclude>
+                                    </excludes>
+                                </bannedDependencies>
+                            </rules>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+
+            <plugin>
+                <groupId>org.openjfx</groupId>
+                <artifactId>javafx-maven-plugin</artifactId>
+                <version>0.0.8</version>
+                <configuration>
+                    <mainClass>${main.module}/${main.class}</mainClass>
+                    <launcher>ports-gui</launcher>
+                    <jlinkImageName>ports-gui</jlinkImageName>
+                    <jlinkZipName>ports-gui</jlinkZipName>
+                    <noManPages>true</noManPages>
+                    <stripDebug>true</stripDebug>
+                    <stripJavaDebugAttributes>true</stripJavaDebugAttributes>
+                    <noHeaderFiles>true</noHeaderFiles>
+                    <compress>2</compress>
+                    <options>
+                        <!-- JDK 25 wants native access named for the app module and for
+                             JavaFX's own loader; the jlink launcher inherits this list. -->
+                        <option>--enable-native-access=com.drfits.ports.portsgui,javafx.graphics</option>
+                        <option>-Xms16m</option>
+                        <option>-Xmx128m</option>
+                        <option>-Xss512k</option>
+                        <option>-XX:ActiveProcessorCount=2</option>
+                        <option>-XX:+UseSerialGC</option>
+                        <!-- Desktop budget: a hidden window must hand pages back to macOS. Serial GC
+                             shrinks the committed heap after a full collection, and the narrow free
+                             ratios make that shrink happen instead of keeping a fat reserve. -->
+                        <option>-XX:MinHeapFreeRatio=5</option>
+                        <option>-XX:MaxHeapFreeRatio=20</option>
+                        <option>-XX:SoftRefLRUPolicyMSPerMB=200</option>
+                        <!-- Cap Prism's texture/video cache in bytes; a 2D desktop UI never needs
+                             the 512 MB default, and 64 MB is far above the backbuffer needs. -->
+                        <option>-Dprism.maxvram=67108864</option>
+                        <option>-XX:MaxMetaspaceSize=64m</option>
+                        <option>-XX:ReservedCodeCacheSize=48m</option>
+                        <option>-XX:+ExitOnOutOfMemoryError</option>
+                        <!-- javafx-maven-plugin 0.0.8 writes JLINK_VM_OPTIONS into the generated
+                             launcher and expands it unquoted, so an ASCII space would split the
+                             value into two arguments ("-Xdock:name=Ports" and "GUI") and the jlink
+                             image would not start. U+00A0 NO-BREAK SPACE keeps one shell word;
+                             macOS still renders the dock name as "Ports GUI". -->
+                        <option>-Xdock:name=Ports GUI</option>
+                        <option>-Dapple.awt.application.name=Ports GUI</option>
+                        <!-- Marks a javafx:run instance so `jps -lvm | rg portsgui` can tell it
+                             apart from the IDE launch and IntelliJ's own java helpers. -->
+                        <option>-Dportsgui.launch=mvn</option>
+                    </options>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>default-cli</id>
+                        <goals>
+                            <goal>run</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+</project>

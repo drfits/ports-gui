@@ -1,0 +1,3678 @@
+/*
+ * Project styles on top of the AtlantaFX Primer user-agent stylesheet.
+ * Only looked-up color tokens from the active theme are used, so light and
+ * dark stay one stylesheet. Plain CSS: no SCSS build step, no web CSS.
+ */
+
+/*
+ * Design tokens (#51). Every value below is a looked-up colour resolved from the
+ * active AtlantaFX Primer theme, so one stylesheet serves Primer Dark and Primer
+ * Light. JavaFX CSS has no var()/calc() and no numeric custom properties: the
+ * 4/6/8/10/12/16 spacing scale and the 9 px card radius are applied as literal
+ * padding/radius values in the component rules that use them.
+ *
+ * -color-bg-inset, -color-bg-subtle, -color-border-default, -color-border-muted,
+ * -color-fg-default, -color-fg-muted, -color-fg-subtle, -color-accent-subtle,
+ * -color-accent-muted and the success/warning/danger tokens come from Primer.
+ * The extra tiers alias Primer primitives or use ladder() keyed on the theme
+ * background, so they flip with the theme without a second palette in this file.
+ */
+.root {
+    -fx-font-family: __ui_font__;
+    /* macOS Body is 13 pt; the 12.5 default shrank every inherited size by 4%. */
+    -fx-font-size: 13px;
+    -fx-font-smoothing-type: gray;
+
+    /* surfaces and elevation */
+    -color-bg-base: -color-bg-default;
+    -color-bg-hover: -color-neutral-subtle;
+    -color-bg-elevated: -color-bg-subtle;
+    -color-shadow-pop: rgba(0, 0, 0, 0.35);
+
+    /* border and foreground tiers */
+    -color-border-strong: ladder(-color-bg-default, #3d444d 0%, #b7c0ca 100%);
+    -color-fg-base: -color-fg-default;
+    /* Muted tier for 10-11 px labels: 4.64:1 dark / 6.00:1 light on the sidebar surface.
+       The old 4f5866/8b949e pair sat at 2.41:1 and 2.89:1. */
+    -color-fg-faint: ladder(-color-bg-default, #7d8590 0%, #57606a 100%);
+
+    /* Homebrew marker: orange sits between the yellow update tone and the red danger tone. */
+    -color-homebrew-fg: ladder(-color-bg-default, #ffb77c 0%, #bc4c00 100%);
+    -color-homebrew-subtle: ladder(-color-bg-default, #3a2416 0%, #fff1e5 100%);
+    -color-homebrew-muted: ladder(-color-bg-default, #6b3d1c 0%, #ffd0a8 100%);
+
+    /* accent, focus and scrollbar */
+    -color-accent-contrast: -color-fg-emphasis;
+    -color-focus-ring: -color-accent-muted;
+    -color-scroll-thumb: ladder(-color-bg-default, #343b45 0%, #c9d1d9 100%);
+}
+
+.app-root {
+    -fx-background-color: -color-bg-base;
+}
+
+/* Shell toolbar (#124): 44 px row, one neutral icon control then the route slot. */
+.toolbar {
+    -fx-background-color: -color-bg-subtle;
+    -fx-border-color: transparent transparent -color-border-default transparent;
+    -fx-padding: 0 14 0 12;
+}
+
+/* 28x28 borderless toolbar icon (prototype .tb-icon); 28 px is the macOS default control size. */
+.tb-icon {
+    -fx-background-color: transparent;
+    -fx-background-radius: 5;
+    -fx-border-color: transparent;
+    -fx-padding: 0;
+    -fx-min-width: 28;
+    -fx-pref-width: 28;
+    -fx-max-width: 28;
+    -fx-min-height: 28;
+    -fx-pref-height: 28;
+    -fx-max-height: 28;
+    -fx-alignment: center;
+}
+
+.tb-icon:hover {
+    -fx-background-color: -color-bg-hover;
+}
+
+/* 14 px glyph in the 28x28 control centres on whole pixels; the 15 px default landed on a
+   half pixel and read as a lopsided stroke. */
+.tb-icon > .ikonli-font-icon {
+    -fx-icon-size: 14;
+}
+
+/* Plain neutral text action (prototype .tb-text). */
+.tb-text {
+    -fx-background-color: transparent;
+    -fx-background-radius: 5;
+    -fx-border-color: transparent;
+    -fx-padding: 3 7 3 7;
+    -fx-text-fill: -color-fg-muted;
+    -fx-font-size: 12px;
+}
+
+.tb-text:hover {
+    -fx-background-color: -color-bg-hover;
+    -fx-text-fill: -color-fg-default;
+}
+
+.sidebar {
+    -fx-background-color: -color-bg-subtle;
+    -fx-border-color: transparent -color-border-default transparent transparent;
+}
+
+.nav-button {
+    -fx-background-color: transparent;
+    -fx-text-fill: -color-fg-muted;
+    -fx-alignment: CENTER_LEFT;
+    -fx-graphic-text-gap: 9;
+    -fx-padding: 0 9 0 9;
+    -fx-min-height: 32;
+    -fx-pref-height: 32;
+    -fx-background-radius: 6;
+    -fx-border-width: 1;
+    -fx-border-color: transparent;
+    -fx-border-radius: 6;
+}
+
+/* Sidebar (#54): Library label and the four nav rows built by NavItemView.
+   Section label = macOS Subheadline 11 semibold; 9.5 px bold was below the 10 pt minimum. */
+.side-label {
+    -fx-padding: 2 8 6 8;
+    -fx-font-size: 11px;
+    -fx-font-weight: 600;
+    -fx-text-fill: -color-fg-muted;
+}
+
+.nav-list {
+    -fx-spacing: 2;
+}
+
+.nav-row {
+    -fx-alignment: center-left;
+    -fx-spacing: 9;
+}
+
+.nav-icon {
+    -fx-icon-color: -color-fg-subtle;
+}
+
+.nav-title {
+    -fx-text-fill: -color-fg-muted;
+    -fx-font-size: 13px;
+}
+
+.nav-button:hover .nav-title {
+    -fx-text-fill: -color-fg-default;
+}
+
+.nav-button:hover .nav-icon {
+    -fx-icon-color: -color-fg-muted;
+}
+
+.nav-button.active .nav-title,
+.nav-button.active .nav-icon,
+.nav-button.active .nav-chip {
+    -fx-text-fill: -color-accent-fg;
+    -fx-icon-color: -color-accent-fg;
+}
+
+.nav-button.active .nav-title {
+    -fx-font-weight: bold;
+}
+
+/* Nav chips stay flat so the row reads as one control, matching the prototype. */
+.nav-chip {
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+    -fx-text-fill: -color-fg-subtle;
+}
+
+.nav-button.active .nav-count.badge-neutral {
+    -fx-background-color: -color-accent-subtle;
+    -fx-border-color: transparent;
+    -fx-text-fill: -color-accent-fg;
+}
+
+.nav-count {
+    -fx-font-size: 10px;
+}
+
+.nav-button:hover {
+    -fx-background-color: -color-bg-hover;
+    -fx-text-fill: -color-fg-base;
+}
+
+.nav-button:focused {
+    -fx-border-color: -color-focus-ring;
+    -fx-border-radius: 6;
+    -fx-background-insets: 0;
+}
+
+.nav-button.active {
+    -fx-background-color: -color-accent-subtle;
+    -fx-text-fill: -color-accent-fg;
+    -fx-border-color: -color-accent-muted;
+    -fx-border-radius: 6;
+}
+
+.nav-button:disabled {
+    -fx-opacity: 0.55;
+}
+
+/* Collapsed sidebar (#135): a 56 px icon rail. The glyph is the row; the tooltip names it. */
+.sidebar.rail {
+    -fx-padding: 10 8 10 8;
+}
+
+.sidebar.rail .nav-button {
+    -fx-padding: 0;
+    -fx-alignment: CENTER;
+    -fx-min-height: 38;
+    -fx-pref-height: 38;
+    -fx-background-radius: 8;
+    -fx-border-radius: 8;
+}
+
+.sidebar.rail .nav-icon {
+    -fx-icon-size: 20;
+    -fx-icon-color: -color-fg-muted;
+}
+
+.sidebar.rail .nav-button:hover .nav-icon {
+    -fx-icon-color: -color-fg-default;
+}
+
+.sidebar.rail .nav-button.active .nav-icon {
+    -fx-icon-color: -color-accent-fg;
+}
+
+/* Sidebar footer (#55): spacer, master-detail hint card and muted version row. */
+.side-card {
+    -fx-background-color: -color-bg-inset;
+    -fx-border-color: -color-border-muted;
+    -fx-border-width: 1;
+    -fx-background-radius: 8;
+    -fx-border-radius: 8;
+    -fx-padding: 9 10 9 10;
+}
+
+.side-card-title {
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-fg-muted;
+    -fx-graphic-text-gap: 5;
+}
+
+.side-card-title .ikonli-font-icon {
+    -fx-icon-size: 12;
+    -fx-icon-color: -color-fg-muted;
+}
+
+.side-card-body {
+    -fx-font-size: 11px;
+    -fx-text-fill: -color-fg-muted;
+    -fx-padding: 4 0 0 0;
+}
+
+/* Sidebar marker legend (#137): same card chrome, one compact row per tag. */
+.side-legend {
+    -fx-padding: 6 0 0 0;
+}
+
+/* Wide enough for "HB" at 9 px bold; content can grow so no marker ever ellipsizes. */
+.side-legend .row-marker {
+    -fx-min-width: 26;
+}
+
+.side-legend-text {
+    -fx-font-size: 11px;
+    -fx-text-fill: -color-fg-muted;
+}
+
+.side-version {
+    -fx-padding: 0 8 0 8;
+}
+
+.side-version-product {
+    -fx-font-size: 11px;
+    -fx-text-fill: -color-fg-faint;
+}
+
+.side-version-value {
+    -fx-font-family: __mono_font__;
+    -fx-font-size: 11px;
+    -fx-text-fill: -color-fg-faint;
+}
+
+.content {
+    -fx-background-color: -color-bg-base;
+    -fx-padding: 0;
+}
+
+/* Toast overlay (#85): fixed bottom-left layer above the status bar, never in the layout flow. */
+.toast-wrap {
+    -fx-background-color: transparent;
+}
+
+.toast {
+    -fx-background-color: -color-bg-elevated;
+    -fx-background-radius: 8;
+    -fx-border-color: -color-border-default;
+    -fx-border-radius: 8;
+    -fx-border-width: 1;
+    -fx-padding: 8 11 8 11;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.35), 12, 0.2, 0, 3);
+}
+
+.toast-text {
+    -fx-font-size: 11px;
+    -fx-text-fill: -color-fg-default;
+}
+
+.toast-icon {
+    -fx-icon-size: 13px;
+    -fx-icon-color: -color-fg-muted;
+}
+
+.toast.success .toast-icon {
+    -fx-icon-color: -color-success-fg;
+}
+
+.toast.warn .toast-icon {
+    -fx-icon-color: -color-warning-fg;
+}
+
+.toast.error .toast-icon {
+    -fx-icon-color: -color-danger-fg;
+}
+
+.toast-spinner {
+    -fx-pref-width: 14;
+    -fx-pref-height: 14;
+    -fx-min-width: 14;
+    -fx-min-height: 14;
+    -fx-max-width: 14;
+    -fx-max-height: 14;
+    -fx-padding: 0;
+}
+
+.status-bar {
+    -fx-background-color: -color-bg-subtle;
+    -fx-border-color: -color-border-default transparent transparent transparent;
+    -fx-font-size: 11px;
+}
+
+.status-text {
+    -fx-text-fill: -color-fg-muted;
+    -fx-font-size: 11px;
+}
+
+/* Technical prefix value in the status bar: mono 10 px. */
+.status-mono {
+    -fx-font-family: __mono_font__;
+    -fx-font-size: 10px;
+    -fx-text-fill: -color-fg-muted;
+}
+
+.status-separator {
+    -fx-text-fill: -color-fg-subtle;
+    -fx-font-size: 11px;
+    -fx-padding: 0;
+}
+
+.index-link {
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+    -fx-font-size: 11px;
+    -fx-text-fill: -color-fg-muted;
+    -fx-border-width: 0 0 1 0;
+    -fx-border-color: transparent;
+}
+
+.index-link:hover {
+    -fx-text-fill: -color-accent-fg;
+    -fx-border-color: -color-accent-fg;
+}
+
+.index-link.warn {
+    -fx-text-fill: -color-warning-fg;
+    -fx-font-weight: bold;
+}
+
+.base-notice {
+    -fx-background-color: -color-warning-subtle;
+    -fx-border-color: -color-border-default transparent transparent transparent;
+    -fx-padding: 8 16 8 16;
+}
+
+.base-notice-text {
+    -fx-text-fill: -color-fg-muted;
+    -fx-font-size: 11px;
+}
+
+.base-notice-button {
+    -fx-font-size: 11px;
+}
+
+.muted {
+    -fx-text-fill: -color-fg-muted;
+    -fx-font-size: 11px;
+}
+
+/* Installed header updates pill (#56): warning-toned summary that doubles as the Update All
+   trigger. Geometry mirrors the prototype; colours reuse the badge tone tokens (#52). */
+.updates-pill {
+    -fx-background-color: -color-warning-subtle;
+    -fx-text-fill: -color-warning-fg;
+    -fx-border-color: -color-warning-muted;
+    -fx-border-width: 1;
+    -fx-background-radius: 999;
+    -fx-border-radius: 999;
+    -fx-padding: 3 9 3 9;
+    -fx-font-size: 10.5px;
+    -fx-font-weight: bold;
+    -fx-graphic-text-gap: 6;
+    -fx-cursor: hand;
+}
+
+.updates-pill .status-dot {
+    -fx-background-color: -color-warning-fg;
+}
+
+.updates-pill:hover {
+    -fx-background-color: -color-warning-muted;
+}
+
+.pill {
+    -fx-background-color: -color-bg-inset;
+    -fx-background-radius: 999;
+    -fx-border-color: -color-border-muted;
+    -fx-border-radius: 999;
+    -fx-border-width: 1;
+    -fx-padding: 3 11 3 11;
+    -fx-font-size: 10.5px;
+    -fx-text-fill: -color-fg-muted;
+    -fx-graphic-text-gap: 5;
+}
+
+.pill .ikonli-font-icon {
+    -fx-icon-size: 11;
+    -fx-icon-color: -color-accent-fg;
+}
+
+/* Category pop-up (#104): flat mutually exclusive workflow groups, prototype .popup. */
+.category-popup {
+    -fx-background-color: -color-bg-subtle;
+    -fx-border-color: -color-border-default;
+    -fx-border-radius: 7;
+    -fx-background-radius: 7;
+    -fx-padding: 0 4 0 12;
+    -fx-min-height: 28;
+    -fx-pref-height: 28;
+    -fx-max-height: 28;
+    -fx-font-size: 11.5px;
+}
+
+.category-popup > .label {
+    -fx-text-fill: -color-fg-default;
+    /* The theme pads the internal label 8/12; inside a 28 px box that clipped 11.5 px text. */
+    -fx-padding: 0;
+    -fx-alignment: center-left;
+}
+
+/* Search view root (#125): no outer padding; the meta and body regions pad themselves. */
+.search-root {
+    -fx-background-color: -color-bg-base;
+    -fx-padding: 0;
+}
+
+.search-toolbar {
+    -fx-padding: 0;
+    -fx-min-height: 26;
+    -fx-spacing: 10;
+}
+
+/* Shared search field (#124): 28 px field, 18 px clear affordance, accent while focused. */
+.search-field {
+    -fx-background-color: -color-bg-inset;
+    -fx-background-radius: 6;
+    -fx-border-color: -color-border-default;
+    -fx-border-radius: 6;
+    -fx-border-width: 1;
+    -fx-padding: 0 8 0 8;
+    -fx-spacing: 6;
+    -fx-min-height: 28;
+    -fx-pref-height: 28;
+    -fx-max-height: 28;
+}
+
+.search-field:focus-within {
+    -fx-border-color: -color-accent-muted;
+}
+
+.search-icon .ikonli-font-icon {
+    -fx-icon-size: 13;
+    -fx-icon-color: -color-fg-subtle;
+}
+
+.search-input {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-border-width: 0;
+    -fx-padding: 0;
+    -fx-text-fill: -color-fg-default;
+    -fx-prompt-text-fill: -color-fg-subtle;
+    -fx-font-size: 12.5px;
+}
+
+.search-input:focused {
+    -fx-background-color: transparent;
+    -fx-effect: null;
+}
+
+/* Reserved 16 px busy slot: only the spinner visibility flips, never its managed flag. */
+.search-busy {
+    -fx-progress-color: -color-fg-subtle;
+    -fx-pref-width: 13;
+    -fx-pref-height: 13;
+    -fx-max-width: 13;
+    -fx-max-height: 13;
+}
+
+.search-clear {
+    -fx-background-color: transparent;
+    -fx-background-radius: 999;
+    -fx-border-color: transparent;
+    -fx-padding: 0;
+    -fx-min-width: 18;
+    -fx-pref-width: 18;
+    -fx-max-width: 18;
+    -fx-min-height: 18;
+    -fx-pref-height: 18;
+    -fx-max-height: 18;
+    -fx-alignment: center;
+}
+
+.search-clear .ikonli-font-icon {
+    -fx-icon-size: 14;
+    -fx-icon-color: -color-fg-subtle;
+}
+
+.search-clear:hover .ikonli-font-icon {
+    -fx-icon-color: -color-fg-default;
+}
+
+.search-meta {
+    -fx-min-height: 44;
+    -fx-pref-height: 44;
+    -fx-max-height: 44;
+    -fx-background-color: -color-bg-base;
+    -fx-border-color: transparent transparent -color-border-muted transparent;
+    -fx-border-width: 0 0 1 0;
+}
+
+.search-meta-lead {
+    -fx-text-fill: -color-fg-default;
+    -fx-font-size: 11.5px;
+    -fx-font-weight: bold;
+}
+
+.search-meta-detail {
+    -fx-text-fill: -color-fg-muted;
+    -fx-font-size: 11.5px;
+}
+
+/* Curated catalog grid (#68/#125): grouped cards over the results slot. */
+.search-body {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
+.search-body > .viewport {
+    -fx-background-color: transparent;
+}
+
+.search-body .scroll-bar:horizontal {
+    -fx-opacity: 0;
+    -fx-pref-height: 0;
+}
+
+.curated-body {
+    -fx-background-color: transparent;
+    -fx-padding: 14 16 16 16;
+}
+
+.catalog-head {
+    -fx-padding: 0 0 2 0;
+}
+
+.catalog-title {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-fg-default;
+}
+
+.catalog-note {
+    -fx-font-size: 11.5px;
+    -fx-text-fill: -color-fg-muted;
+}
+
+.curated-grid {
+    -fx-padding: 0 0 10 0;
+}
+
+.curated-group {
+    -fx-background-color: -color-bg-subtle;
+    -fx-background-radius: 9;
+    -fx-border-color: -color-border-muted;
+    -fx-border-radius: 9;
+    -fx-border-width: 1;
+}
+
+.group-head {
+    -fx-padding: 0 10 0 10;
+    -fx-min-height: 33;
+    -fx-pref-height: 33;
+    -fx-max-height: 33;
+    -fx-background-color: -color-bg-inset;
+    -fx-background-radius: 9 9 0 0;
+    -fx-border-color: transparent transparent -color-border-muted transparent;
+    -fx-border-width: 0 0 1 0;
+}
+
+.group-icon {
+    -fx-min-width: 20;
+    -fx-min-height: 20;
+    -fx-pref-width: 20;
+    -fx-pref-height: 20;
+    -fx-alignment: center;
+    -fx-background-color: -color-bg-subtle;
+    -fx-background-radius: 5;
+    -fx-border-color: -color-border-muted;
+    -fx-border-radius: 5;
+    -fx-border-width: 1;
+}
+
+.group-icon .ikonli-font-icon {
+    -fx-icon-size: 12;
+    -fx-icon-color: -color-fg-muted;
+}
+
+.group-title {
+    -fx-font-size: 11.5px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-fg-default;
+}
+
+.group-count {
+    -fx-font-size: 10px;
+    -fx-font-family: __mono_font__;
+    -fx-text-fill: -color-fg-faint;
+}
+
+.catalog-row {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-background-radius: 0;
+    -fx-border-color: transparent transparent -color-border-muted transparent;
+    -fx-border-width: 0 0 1 0;
+    -fx-padding: 0 10 0 10;
+    -fx-min-height: 40;
+    -fx-pref-height: 40;
+    -fx-max-height: 40;
+    -fx-alignment: center-left;
+    -fx-cursor: hand;
+    -fx-focus-color: transparent;
+    -fx-faint-focus-color: transparent;
+}
+
+.catalog-row.last-row {
+    -fx-border-width: 0;
+}
+
+.catalog-row:hover {
+    -fx-background-color: -color-bg-hover;
+}
+
+.catalog-row:focused {
+    -fx-background-color: -color-accent-subtle;
+}
+
+/* Selected card keeps its grid visible: accent tint, same as a focused row (#139). */
+.catalog-row:selected {
+    -fx-background-color: -color-accent-subtle;
+    -fx-border-color: transparent;
+}
+
+.port-avatar {
+    -fx-min-width: 22;
+    -fx-min-height: 22;
+    -fx-pref-width: 22;
+    -fx-pref-height: 22;
+    -fx-alignment: center;
+    -fx-background-color: -color-bg-inset;
+    -fx-background-radius: 6;
+    -fx-border-color: -color-border-default;
+    -fx-border-radius: 6;
+    -fx-border-width: 1;
+    -fx-font-family: __mono_font__;
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+}
+
+.port-avatar.tint-0 { -fx-text-fill: #0969da; }
+.port-avatar.tint-1 { -fx-text-fill: #8250df; }
+.port-avatar.tint-2 { -fx-text-fill: #1a7f37; }
+.port-avatar.tint-3 { -fx-text-fill: #bc4c00; }
+.port-avatar.tint-4 { -fx-text-fill: #cf222e; }
+.port-avatar.tint-5 { -fx-text-fill: #bf3989; }
+.port-avatar.tint-6 { -fx-text-fill: #0a7ea4; }
+.port-avatar.tint-7 { -fx-text-fill: #6e7781; }
+
+/* Installed rows (#124): 18 px tile and one bold name line. */
+.port-row-avatar {
+    -fx-min-width: 18;
+    -fx-min-height: 18;
+    -fx-pref-width: 18;
+    -fx-pref-height: 18;
+    -fx-background-radius: 4;
+    -fx-border-radius: 4;
+    -fx-font-size: 10px;
+}
+
+.port-row-name {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-fg-default;
+}
+
+/* Row markers (#137): compact 15 px tags after the port name. U yellow, HB orange, N/A gray. */
+.row-marker {
+    -fx-font-size: 9px;
+    -fx-font-weight: bold;
+    -fx-padding: 0 4 0 4;
+    -fx-min-height: 15;
+    -fx-pref-height: 15;
+    -fx-max-height: 15;
+    -fx-alignment: center;
+    -fx-background-radius: 4;
+    -fx-border-radius: 4;
+    -fx-border-width: 1;
+}
+
+.row-marker-update {
+    -fx-background-color: -color-warning-subtle;
+    -fx-text-fill: -color-warning-fg;
+    -fx-border-color: -color-warning-muted;
+}
+
+.row-marker-homebrew {
+    -fx-background-color: -color-homebrew-subtle;
+    -fx-text-fill: -color-homebrew-fg;
+    -fx-border-color: -color-homebrew-muted;
+}
+
+.row-marker-inactive {
+    -fx-background-color: -color-neutral-subtle;
+    -fx-text-fill: -color-fg-muted;
+    -fx-border-color: -color-border-muted;
+}
+
+/*
+ * Table-only compaction (#111/#99): keeps the shared 20 px height and a 10 px label so the Status
+ * column budget (104 px) still fits "Update available"; only the side insets grow, never the type.
+ */
+/* Narrow status (#124): tighter pill, shorter state text, still capped to the cell width. */
+/* Version column (#111): #103 mono token, matching the prototype version cell. */
+.version-label {
+    -fx-font-family: __mono_font__;
+    -fx-font-size: 11px;
+    -fx-font-weight: normal;
+    -fx-text-fill: -color-fg-muted;
+}
+
+.table-row-cell:selected .port-row-name {
+    -fx-text-fill: -color-accent-fg;
+}
+
+.catalog-main {
+    -fx-spacing: 1;
+}
+
+.catalog-name {
+    -fx-font-size: 12.5px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-fg-default;
+}
+
+.catalog-desc {
+    -fx-font-size: 11px;
+    -fx-text-fill: -color-fg-muted;
+}
+
+.badge.catalog-badge {
+    -fx-min-height: 16;
+    -fx-pref-height: 16;
+    -fx-max-height: 16;
+    -fx-font-size: 10px;
+    -fx-padding: 0 5 0 5;
+}
+
+/* Search result rows (#125, #141): the Installed table geometry – 29 px header, 34 px single
+   line, 12.5 px cells – so both lists read as one component. Hover and selection come from the
+   shared rules below; only the type scale and the row height live here. */
+.search-results .column-header-background {
+    -fx-background-color: -color-bg-subtle;
+    -fx-border-color: transparent transparent -color-border-default transparent;
+    -fx-border-width: 0 0 1 0;
+    -fx-min-height: 29;
+    -fx-pref-height: 29;
+    -fx-max-height: 29;
+}
+
+.search-results .column-header,
+.search-results .filler {
+    -fx-background-color: transparent;
+    -fx-size: 29;
+    -fx-padding: 0 10 0 10;
+}
+
+.search-results .column-header .label {
+    -fx-font-size: 11.5px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-fg-muted;
+}
+
+.search-results .table-row-cell {
+    -fx-cell-size: 34px;
+    -fx-border-color: transparent transparent -color-border-muted transparent;
+    -fx-border-width: 0 0 1 0;
+}
+
+.search-results .table-cell {
+    -fx-padding: 0 10 0 10;
+    -fx-alignment: center-left;
+    -fx-font-size: 12.5px;
+}
+
+/* Filler rows past the last result stay blank: no stripes, no separators, like Installed. */
+.search-results .table-row-cell:empty {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+}
+
+.search-results .table-row-cell:empty .table-cell {
+    -fx-border-color: transparent;
+}
+
+.result-avatar {
+    -fx-min-width: 20;
+    -fx-min-height: 20;
+    -fx-pref-width: 20;
+    -fx-pref-height: 20;
+    -fx-font-size: 10px;
+}
+
+.result-name {
+    -fx-font-size: 12.5px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-fg-default;
+}
+
+.result-cat {
+    -fx-font-size: 11.5px;
+    -fx-text-fill: -color-fg-muted;
+}
+
+/* Results body (#125): table card plus the adaptive preview, 14/16/16 body padding. The 12 px
+   gutter keeps the table's 9 px corner radius clear of the preview divider, which a flush edge
+   used to cut (#141). */
+.results-layout {
+    -fx-spacing: 12;
+}
+
+.search-preview {
+    -fx-padding: 0 0 0 16;
+    -fx-border-color: transparent transparent transparent -color-border-default;
+    -fx-border-width: 0 0 0 1;
+    -fx-background-color: -color-bg-base;
+}
+
+.search-preview.preview-compact {
+    -fx-padding: 0;
+    -fx-border-width: 0;
+}
+
+/* Shared state surface (#125): icon box, 13 px title, one sentence, one link action. */
+.state-panel {
+    -fx-padding: 32 24 32 24;
+}
+
+.state-icon {
+    -fx-min-width: 34;
+    -fx-min-height: 34;
+    -fx-pref-width: 34;
+    -fx-pref-height: 34;
+    -fx-alignment: center;
+    -fx-background-color: -color-bg-inset;
+    -fx-background-radius: 9;
+    -fx-border-color: -color-border-muted;
+    -fx-border-radius: 9;
+    -fx-border-width: 1;
+}
+
+.state-icon .ikonli-font-icon {
+    -fx-icon-size: 17;
+    -fx-icon-color: -color-fg-subtle;
+}
+
+.state-title {
+    -fx-text-fill: -color-fg-default;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+}
+
+.state-text {
+    -fx-text-alignment: center;
+}
+
+.state-text-run {
+    -fx-fill: -color-fg-muted;
+    -fx-font-size: 11.5px;
+}
+
+.state-text-run.mono {
+    -fx-font-family: __mono_font__;
+}
+
+.state-action {
+    -fx-background-color: transparent;
+    -fx-text-fill: -color-accent-fg;
+    -fx-font-size: 11.5px;
+    -fx-padding: 2 6 2 6;
+    -fx-cursor: hand;
+}
+
+.state-action:hover {
+    -fx-underline: true;
+}
+
+/*
+ * Compact table badges (#52/#99): deliberately override the shared geometry for search result rows.
+ * The two-class selector is required – a bare `.installed-badge` loses to `.badge` cascade order.
+ */
+.badge.installed-badge,
+.badge.subport-badge {
+    -fx-min-height: 18;
+    -fx-pref-height: 18;
+    -fx-max-height: 18;
+    -fx-font-size: 10px;
+    -fx-padding: 0 7 0 7;
+}
+
+.ports-root {
+    -fx-background-color: -color-bg-base;
+    -fx-padding: 0;
+}
+
+/* Filter scope row (#136): checkboxes sit above the table only, never across the inspector. */
+.scope-row {
+    -fx-padding: 8 0 6 0;
+    -fx-min-height: 32;
+    -fx-border-color: transparent transparent -color-border-default transparent;
+    -fx-border-width: 0 0 1 0;
+}
+
+.ports-toolbar {
+    -fx-padding: 0;
+    -fx-min-height: 26;
+    -fx-spacing: 10;
+}
+
+/* Segmented view switch (#124): 26 px field, selected segment on a raised chip. */
+.view-toggle {
+    -fx-background-color: -color-bg-inset;
+    -fx-background-radius: 6;
+    -fx-border-color: -color-border-default;
+    -fx-border-radius: 6;
+    -fx-border-width: 1;
+    -fx-padding: 2;
+    -fx-spacing: 0;
+    -fx-min-height: 26;
+    -fx-pref-height: 26;
+    -fx-max-height: 26;
+}
+
+.view-toggle .toggle-button {
+    -fx-font-size: 11.5px;
+    -fx-padding: 0 10 0 10;
+    -fx-background-radius: 4;
+    -fx-border-radius: 4;
+    -fx-background-color: transparent;
+    -fx-text-fill: -color-fg-muted;
+    -fx-min-height: 20;
+    -fx-pref-height: 20;
+    -fx-max-height: 20;
+}
+
+.view-toggle .toggle-button:hover {
+    -fx-background-color: -color-bg-hover;
+}
+
+.view-toggle .toggle-button:selected {
+    -fx-background-color: -color-bg-subtle;
+    -fx-text-fill: -color-fg-default;
+    -fx-font-weight: bold;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.16), 2, 0, 0, 1);
+}
+
+.row-action {
+    -fx-font-size: 11px;
+    -fx-padding: 1 9 1 9;
+}
+
+.arrow-cell {
+    -fx-alignment: center;
+    -fx-text-fill: -color-fg-subtle;
+}
+
+.flat-icon-button {
+    -fx-background-color: transparent;
+    -fx-padding: 5;
+    -fx-background-radius: 6;
+}
+
+.flat-icon-button:hover {
+    -fx-background-color: -color-bg-hover;
+}
+
+/* Shared focus ring for interactive controls; fills stay owned by AtlantaFX. */
+.button:focused,
+.toggle-button:focused,
+.check-box:focused,
+.radio-button:focused,
+.toggle-switch:focused,
+.flat-icon-button:focused,
+.menu-button:focused,
+.combo-box:focused,
+.text-field:focused {
+    -fx-effect: dropshadow(gaussian, -color-focus-ring, 6, 0, 0, 0);
+}
+
+/* Shared table surface: base fill, one border tier and the 9 px card radius. */
+.table-view {
+    -fx-background-color: -color-bg-base;
+    -fx-border-color: -color-border-default;
+    -fx-border-radius: 9;
+    -fx-background-radius: 9;
+}
+
+/* Focus is an outer glow, not a second border: a repainted border inset left stray
+   corner arcs over the last table row. */
+.table-view:focused {
+    -fx-border-color: -color-border-default;
+    -fx-effect: dropshadow(gaussian, -color-focus-ring, 6, 0, 0, 0);
+}
+
+/* Installed table (#124): 29 px header, 34 px single-line rows, 11.5 px cells. */
+.ports-table .column-header-background {
+    -fx-background-color: -color-bg-subtle;
+    -fx-border-color: transparent transparent -color-border-default transparent;
+    -fx-border-width: 0 0 1 0;
+    -fx-min-height: 29;
+    -fx-pref-height: 29;
+    -fx-max-height: 29;
+}
+
+.ports-table .column-header,
+.ports-table .filler {
+    -fx-background-color: transparent;
+    -fx-size: 29;
+    -fx-padding: 0 10 0 10;
+}
+
+/* Side insets on the header shift the sort arrow left by the left inset, so a right-aligned
+   header label (Installed) ends underneath it. Keep the header inset-free and pad the label
+   instead; the arrow then lands in the space the label gives up (#158). */
+.ports-table .column-header {
+    -fx-padding: 0;
+}
+
+.ports-table .column-header .label {
+    -fx-font-size: 11.5px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-fg-muted;
+    -fx-padding: 0 4 0 10;
+}
+
+.ports-table .table-row-cell {
+    -fx-cell-size: 34px;
+    -fx-border-color: transparent transparent -color-border-muted transparent;
+    -fx-border-width: 0 0 1 0;
+}
+
+.ports-table .table-cell {
+    -fx-font-size: 12.5px;
+    -fx-padding: 0 10 0 10;
+    -fx-alignment: center-left;
+}
+
+.ports-table .table-cell.installed-date {
+    -fx-alignment: center-right;
+}
+
+/* Filler rows past the last port stay blank: no stripes, no separators. */
+.ports-table .table-row-cell:empty {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+}
+
+.ports-table .table-row-cell:empty .table-cell {
+    -fx-border-color: transparent;
+}
+
+.table-row-cell:hover {
+    -fx-background-color: -color-bg-hover;
+}
+
+.inactive-row .table-cell {
+    -fx-opacity: 0.75;
+}
+
+.table-row-cell:selected {
+    -fx-background-color: -color-accent-subtle;
+    -fx-background-insets: 0;
+    -fx-table-cell-border-color: transparent;
+}
+
+.table-row-cell:selected:hover,
+.table-row-cell:selected:focused {
+    -fx-background-color: -color-accent-subtle;
+}
+
+.table-row-cell:selected .table-cell {
+    -fx-text-fill: -color-fg-default;
+    -fx-opacity: 1;
+}
+
+.table-row-cell.inactive-row:selected .table-cell {
+    -fx-opacity: 1;
+}
+
+/* Sort arrow stays visible in both themes without moving the header label. */
+.column-header .arrow {
+    -fx-background-color: -color-fg-muted;
+    -fx-background-insets: 0;
+}
+
+/* Installed dates are a technical column: right aligned, header included. */
+.installed-date,
+.installed-date-column {
+    -fx-alignment: center-right;
+}
+
+.installed-date-column .label {
+    -fx-alignment: center-right;
+}
+
+.installed-date-text {
+    -fx-font-size: 11px;
+    -fx-text-fill: -color-fg-muted;
+}
+
+/* Row quick actions (#111): 20x20 overlay, revealed by row hover/selection/focus in code. */
+.row-actions {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-background-radius: 5;
+    -fx-padding: 0;
+    -fx-alignment: center;
+    -fx-cursor: hand;
+    -fx-font-family: __mono_font__;
+    -fx-font-size: 10px;
+    -fx-text-fill: -color-fg-muted;
+}
+
+.row-actions:hover {
+    -fx-background-color: -color-bg-subtle;
+    -fx-text-fill: -color-fg-default;
+}
+
+.row-actions:focused {
+    -fx-effect: dropshadow(gaussian, -color-focus-ring, 6, 0, 0, 0);
+}
+
+/* In-window operation sheet (#112). Tokens only (#51), fonts via the #103 seam. */
+/*
+ * #operationLayer must stay background-free as well as pickOnBounds=false: a transparent fill
+ * still hit-tests, and the empty layer would then swallow every main-window click.
+ */
+.operation-sheet-layer {
+    -fx-background-color: transparent;
+}
+
+.operation-layer {
+    -fx-padding: 56 32 40 32;
+    -fx-alignment: top-center;
+}
+
+.operation-sheet-backdrop {
+    -fx-background-color: rgba(0, 0, 0, 0.5);
+}
+
+.operation-sheet-card {
+    -fx-background-color: -color-bg-elevated;
+    -fx-background-radius: 12;
+    -fx-border-color: -color-border-default;
+    -fx-border-radius: 12;
+    -fx-border-width: 1;
+    -fx-effect: dropshadow(gaussian, -color-shadow-pop, 40, 0.15, 0, 14);
+    -fx-padding: 0;
+}
+
+.operation-sheet-card > .viewport {
+    -fx-background-color: transparent;
+}
+
+.operation-sheet-card > .corner {
+    -fx-background-color: transparent;
+}
+
+.operation-sheet-body {
+    -fx-background-color: transparent;
+}
+
+.operation-sheet-head {
+    -fx-spacing: 10;
+    -fx-alignment: top-left;
+}
+
+.operation-title {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-fg-default;
+}
+
+.operation-subtitle {
+    -fx-font-size: 11.5px;
+    -fx-text-fill: -color-fg-muted;
+}
+
+.operation-sheet-head .badge {
+    -fx-translate-y: 2;
+}
+
+.operation-sheet-body .operation-command {
+    -fx-font-family: __mono_font__;
+    -fx-font-size: 11px;
+    -fx-text-fill: -color-fg-muted;
+    -fx-background-color: -color-bg-subtle;
+    -fx-background-radius: 7;
+    -fx-border-color: -color-border-muted;
+    -fx-border-radius: 7;
+    -fx-border-width: 1;
+    -fx-padding: 7 10;
+}
+
+.operation-progress-row {
+    -fx-spacing: 9;
+    -fx-alignment: center-left;
+}
+
+.operation-progress {
+    -fx-min-height: 6;
+    -fx-pref-height: 6;
+    -fx-max-height: 6;
+    -color-progress-bar-fill: -color-accent-emphasis;
+}
+
+.operation-progress > .track {
+    -fx-background-color: -color-bg-inset;
+    -fx-background-radius: 3;
+    -fx-background-insets: 0;
+}
+
+.operation-progress > .bar {
+    -fx-background-color: -color-progress-bar-fill;
+    -fx-background-radius: 3;
+    -fx-background-insets: 0;
+}
+
+/* Primer paints `.bar` from -color-progress-bar-fill; -fx-accent is inert (BUG-112-03). */
+.operation-progress-success {
+    -color-progress-bar-fill: -color-success-fg;
+}
+
+.operation-progress-danger {
+    -color-progress-bar-fill: -color-danger-fg;
+}
+
+.operation-progress-neutral {
+    -color-progress-bar-fill: -color-fg-subtle;
+}
+
+.operation-elapsed {
+    -fx-font-family: __mono_font__;
+    -fx-font-size: 10.5px;
+    -fx-text-fill: -color-fg-subtle;
+    -fx-min-width: 34;
+    -fx-alignment: center-right;
+}
+
+.operation-elapsed-success {
+    -fx-text-fill: -color-success-fg;
+}
+
+.operation-elapsed-danger {
+    -fx-text-fill: -color-danger-fg;
+}
+
+.operation-logcard {
+    -fx-background-color: -color-bg-inset;
+    -fx-background-radius: 8;
+    -fx-border-color: -color-border-muted;
+    -fx-border-radius: 8;
+    -fx-border-width: 1;
+}
+
+.operation-logbar {
+    -fx-min-height: 28;
+    -fx-pref-height: 28;
+    -fx-max-height: 28;
+    -fx-padding: 0 8 0 10;
+    -fx-spacing: 8;
+    -fx-alignment: center-left;
+    -fx-background-color: -color-bg-subtle;
+    -fx-background-radius: 8 8 0 0;
+    -fx-border-color: transparent transparent -color-border-muted transparent;
+}
+
+.operation-log-caption {
+    -fx-font-size: 10.5px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-fg-subtle;
+}
+
+.operation-logbar .check-box {
+    -fx-font-size: 10.5px;
+    -fx-text-fill: -color-fg-muted;
+}
+
+.operation-logbar .button {
+    -fx-font-size: 10.5px;
+    -fx-min-height: 24;
+    -fx-pref-height: 24;
+    -fx-padding: 0 6 0 6;
+    -fx-background-color: transparent;
+    -fx-text-fill: -color-fg-muted;
+}
+
+.operation-logbar .button:hover {
+    -fx-background-color: -color-bg-inset;
+    -fx-text-fill: -color-fg-default;
+}
+
+.operation-stop-confirm {
+    -fx-background-color: -color-warning-subtle;
+    -fx-border-color: -color-warning-muted;
+    -fx-background-radius: 8;
+    -fx-border-radius: 8;
+    -fx-border-width: 1;
+    -fx-padding: 9 11;
+    -fx-spacing: 10;
+    -fx-alignment: center-left;
+}
+
+.operation-stop-title {
+    -fx-text-fill: -color-warning-fg;
+    -fx-font-weight: bold;
+    -fx-font-size: 11.5px;
+}
+
+.operation-foot {
+    /* Prototype 16/20/18 (operation-sheet:536-538): the body already supplies the 20 px sides
+     * and the 18 px bottom, so only the top separation is left to the footer. */
+    -fx-padding: 16 0 0 0;
+    -fx-spacing: 8;
+    -fx-alignment: center-right;
+}
+
+/* One 28 px verb height across the footer. The theme's 8 px vertical padding does not fit a
+ * 13 px label into a 27 px pill and squeezed the text, so the height comes from the box and the
+ * padding is horizontal only; Done, Stop and Hide stay on the same baseline. */
+.operation-foot .button {
+    -fx-min-height: 28;
+    -fx-pref-height: 28;
+    -fx-padding: 0 12 0 12;
+}
+
+/* Prototype ghost verbs (Hide / Stop / Keep Running): no fill, muted text, hover surface. */
+.operation-foot .ghost,
+.operation-stop-confirm .ghost {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-text-fill: -color-fg-muted;
+    -fx-padding: 0 8 0 8;
+}
+
+.operation-foot .ghost:hover,
+.operation-stop-confirm .ghost:hover {
+    -fx-background-color: -color-bg-inset;
+    -fx-text-fill: -color-fg-default;
+}
+
+.operation-hint {
+    -fx-font-size: 10.5px;
+    -fx-text-fill: -color-fg-faint;
+}
+
+.status-operation {
+    -fx-text-fill: -color-fg-muted;
+    -fx-font-size: 11px;
+}
+
+.status-operation-button {
+    -fx-background-color: transparent;
+    -fx-padding: 0 2 0 2;
+    -fx-text-fill: -color-accent-fg;
+    -fx-font-size: 11px;
+}
+
+.status-operation-button:hover {
+    -fx-underline: true;
+}
+
+/* Shared modal card (#88): one dimmed layer for Clean and About. Tokens only (#51). */
+.modal-host {
+    -fx-background-color: transparent;
+}
+
+.modal-backdrop {
+    -fx-background-color: rgba(0, 0, 0, 0.5);
+}
+
+.modal-holder {
+    -fx-background-color: transparent;
+}
+
+.modal-card {
+    -fx-background-color: -color-bg-base;
+    -fx-background-radius: 12;
+    -fx-border-color: -color-border-default;
+    -fx-border-radius: 12;
+    -fx-border-width: 1;
+    -fx-padding: 18;
+    -fx-spacing: 14;
+    -fx-effect: dropshadow(gaussian, -color-shadow-pop, 28, 0.15, 0, 10);
+}
+
+.modal-head {
+    -fx-alignment: top-left;
+}
+
+.modal-title {
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-fg-default;
+}
+
+.modal-subtitle {
+    -fx-font-size: 11.5px;
+    -fx-text-fill: -color-fg-muted;
+}
+
+.modal-body {
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+}
+
+.modal-body > .viewport {
+    -fx-background-color: transparent;
+}
+
+.modal-foot {
+    -fx-alignment: center-right;
+    -fx-padding: 2 0 0 0;
+}
+
+/* Mono token class (#103): technical values (commands, paths, versions) use the mono family. */
+.mono {
+    -fx-font-family: __mono_font__;
+}
+
+/* My Apps import (#122): lead, three-stat strip, fixed-height selectable rows and variant chips.
+ * Tokens only (#51/#103): no literal family; names and chips reuse .mono. */
+.import-lead {
+    -fx-font-size: 12px;
+    -fx-text-fill: -color-fg-muted;
+}
+
+.import-stats {
+    -fx-background-color: -color-bg-subtle;
+    -fx-background-radius: 8;
+    -fx-border-color: -color-border-muted;
+    -fx-border-radius: 8;
+}
+
+.import-stat {
+    -fx-padding: 8 10 8 10;
+    -fx-border-color: transparent -color-border-muted transparent transparent;
+    -fx-border-width: 0 1 0 0;
+}
+
+.import-stat-last {
+    -fx-border-width: 0;
+}
+
+.import-stat-value {
+    -fx-font-size: 15px;
+    -fx-font-weight: 600;
+    -fx-text-fill: -color-fg-default;
+}
+
+.import-stat-accent {
+    -fx-text-fill: -color-accent-fg;
+}
+
+.import-stat-label {
+    -fx-font-size: 10.5px;
+    -fx-text-fill: -color-fg-subtle;
+}
+
+.import-list-head {
+    -fx-padding: 0 2 6 2;
+    -fx-border-color: transparent transparent -color-border-muted transparent;
+    -fx-border-width: 0 0 1 0;
+}
+
+.import-list-title {
+    -fx-font-size: 10.5px;
+    -fx-font-weight: 600;
+    -fx-text-fill: -color-fg-subtle;
+}
+
+.import-select-all {
+    -fx-font-size: 11px;
+    -fx-text-fill: -color-fg-muted;
+}
+
+.import-row {
+    -fx-padding: 0 6 0 6;
+    -fx-background-radius: 6;
+}
+
+.import-row:hover {
+    -fx-background-color: -color-bg-hover;
+}
+
+.import-check > .box {
+    -fx-min-width: 13;
+    -fx-min-height: 13;
+    -fx-pref-width: 13;
+    -fx-pref-height: 13;
+    -fx-max-width: 13;
+    -fx-max-height: 13;
+    -fx-background-radius: 3.5;
+}
+
+.import-name {
+    -fx-font-size: 11.5px;
+    -fx-text-fill: -color-fg-default;
+}
+
+.import-chips {
+    -fx-spacing: 4;
+}
+
+.import-chip {
+    -fx-font-size: 10.5px;
+    -fx-padding: 0 4 0 4;
+    -fx-background-color: -color-success-subtle;
+    -fx-background-radius: 4;
+    -fx-text-fill: -color-success-fg;
+}
+
+.import-note {
+    -fx-font-size: 11px;
+    -fx-text-fill: -color-fg-subtle;
+}
+
+/* The empty import card has one neutral Close. It keeps the default role so Return dismisses,
+ * but Primer paints `.button:default` with the accent, so repaint it with neutral tokens. */
+#myAppsImportClose:default {
+    -color-button-bg: -color-bg-default;
+    -color-button-fg: -color-fg-default;
+    -color-button-border: -color-border-default;
+    -color-button-bg-hover: -color-bg-hover;
+    -color-button-fg-hover: -color-fg-default;
+    -color-button-border-hover: -color-border-default;
+    -color-button-bg-focused: -color-bg-default;
+    -color-button-fg-focused: -color-fg-default;
+    -color-button-border-focused: -color-focus-ring;
+    -color-button-bg-pressed: -color-bg-hover;
+    -color-button-fg-pressed: -color-fg-default;
+    -color-button-border-pressed: -color-border-default;
+}
+
+/* My Apps list error (#123) has the same single neutral Close: default role so Return dismisses,
+ * repainted with neutral tokens because Primer paints `.button:default` with the accent. */
+#profileErrorClose:default {
+    -color-button-bg: -color-bg-default;
+    -color-button-fg: -color-fg-default;
+    -color-button-border: -color-border-default;
+    -color-button-bg-hover: -color-bg-hover;
+    -color-button-fg-hover: -color-fg-default;
+    -color-button-border-hover: -color-border-default;
+    -color-button-bg-focused: -color-bg-default;
+    -color-button-fg-focused: -color-fg-default;
+    -color-button-border-focused: -color-focus-ring;
+    -color-button-bg-pressed: -color-bg-hover;
+    -color-button-fg-pressed: -color-fg-default;
+    -color-button-border-pressed: -color-border-default;
+}
+
+/* Run-sync consent (#106), variant confirmation (#107) and the remaining dialogs (#108): same #88
+ * shell, scoped padding and a shared mono command card. */
+.modal-card.dialog-card,
+.modal-card.sync-consent-card,
+.modal-card.operation-card {
+    -fx-padding: 22 24 22 24;
+}
+
+.modal-card.dialog-card .modal-title,
+.sync-consent-card .modal-title,
+.operation-card .modal-title {
+    -fx-font-size: 16px;
+}
+
+/* Port operation confirmation (#119): 480 card, one verb, one build and an inset command card. */
+.modal-card.operation-card {
+    -fx-pref-width: 480;
+    -fx-max-width: 480;
+}
+
+.operation-command-card {
+    -fx-background-color: -color-bg-inset;
+    -fx-background-radius: 7;
+    -fx-border-color: -color-border-default;
+    -fx-border-radius: 7;
+    -fx-border-width: 1;
+    -fx-padding: 9 11 10 11;
+    -fx-spacing: 3;
+}
+
+.operation-command-card .operation-command {
+    -fx-font-size: 11.5px;
+    -fx-text-fill: -color-fg-default;
+}
+
+.operation-other-builds {
+    -fx-font-size: 11.5px;
+    -fx-text-fill: -color-fg-muted;
+}
+
+.sync-consent-what {
+    -fx-font-size: 13px;
+    -fx-text-fill: -color-fg-default;
+}
+
+.sync-command-card {
+    -fx-background-color: -color-bg-subtle;
+    -fx-background-radius: 8;
+    -fx-border-color: -color-border-default;
+    -fx-border-radius: 8;
+    -fx-border-width: 1;
+    -fx-padding: 10 12 11 12;
+    -fx-spacing: 3;
+}
+
+.sync-command-label {
+    -fx-font-size: 11px;
+    -fx-text-fill: -color-fg-muted;
+}
+
+.sync-command {
+    -fx-font-size: 12px;
+    -fx-text-fill: -color-fg-default;
+}
+
+.sync-consent-note {
+    -fx-font-size: 11.5px;
+    -fx-text-fill: -color-fg-muted;
+}
+
+.sync-facts {
+    -fx-hgap: 14;
+    -fx-vgap: 7;
+    -fx-padding: 16 0 0 0;
+    -fx-border-color: -color-border-muted transparent transparent transparent;
+    -fx-border-width: 1 0 0 0;
+}
+
+.sync-fact-label {
+    -fx-font-size: 11.5px;
+    -fx-text-fill: -color-fg-subtle;
+}
+
+.sync-fact-value {
+    -fx-font-size: 11.5px;
+    -fx-text-fill: -color-fg-muted;
+}
+
+/* Migrate confirmation (#120): 480 card, 12 px muted lead, shared facts and command tokens. */
+.modal-card.migrate-card {
+    -fx-pref-width: 480;
+    -fx-max-width: 480;
+    -fx-padding: 22 24 22 24;
+}
+
+.migrate-card .sync-consent-what {
+    -fx-font-size: 12px;
+    -fx-text-fill: -color-fg-muted;
+}
+
+/* My Apps list error (#123): 480 card, one 12 px muted lead, no facts and no command. */
+.modal-card.profile-error-card {
+    -fx-pref-width: 480;
+    -fx-max-width: 480;
+    -fx-padding: 22 24 22 24;
+}
+
+.profile-error-card .sync-consent-what {
+    -fx-font-size: 12px;
+    -fx-text-fill: -color-fg-muted;
+}
+
+/* Repair confirmation (#121): 480 card, 12 px muted lead, 11 px read-only note, quiet scope
+ * provenance. Tokens only (#51/#103): no literal family; the suffix is a TextFlow segment. */
+.modal-card.repair-card {
+    -fx-pref-width: 480;
+    -fx-max-width: 480;
+    -fx-padding: 24;
+}
+
+.repair-card .sync-consent-what {
+    -fx-font-size: 12px;
+    -fx-text-fill: -color-fg-muted;
+}
+
+.repair-card .repair-fact-found {
+    -fx-font-size: 11.5px;
+}
+
+.repair-card .repair-fact-found .text {
+    -fx-fill: -color-fg-muted;
+}
+
+.repair-card .repair-fact-found .repair-fact-suffix {
+    -fx-fill: -color-fg-subtle;
+}
+
+.repair-card .repair-note {
+    -fx-font-size: 11px;
+    -fx-text-fill: -color-fg-subtle;
+}
+
+/* Update All (#118): named list on the subtle surface, text disclosure, two facts, short helper.
+ * Tokens only (#51/#103): no literal family, the version column reuses .mono. */
+.modal-card.update-all-card {
+    -fx-padding: 24;
+}
+
+.update-all-list-scroll {
+    -fx-background-color: -color-bg-subtle;
+    -fx-background-radius: 8;
+    -fx-border-color: -color-border-default;
+    -fx-border-radius: 8;
+    -fx-border-width: 1;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
+.update-all-list-scroll > .viewport {
+    -fx-background-color: transparent;
+}
+
+.update-all-list-scroll:focused {
+    -fx-border-color: -color-focus-ring;
+}
+
+.update-all-list {
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+}
+
+.update-all-row {
+    -fx-padding: 0 12 0 12;
+    -fx-pref-height: 30;
+    -fx-border-color: transparent transparent -color-border-muted transparent;
+    -fx-border-width: 0 0 1 0;
+}
+
+.update-all-row.last {
+    -fx-border-width: 0;
+}
+
+.update-all-name {
+    -fx-font-size: 12.5px;
+    -fx-font-weight: 500;
+    -fx-text-fill: -color-fg-default;
+}
+
+.update-all-version {
+    -fx-font-size: 11.5px;
+    -fx-text-fill: -color-fg-muted;
+}
+
+.update-all-toggle {
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+    -fx-font-size: 11.5px;
+    -fx-font-weight: 500;
+    -fx-text-fill: -color-accent-fg;
+    -fx-graphic-text-gap: 5;
+    -fx-cursor: hand;
+}
+
+.update-all-toggle:hover {
+    -fx-underline: true;
+}
+
+.update-all-chevron {
+    -fx-icon-color: -color-accent-fg;
+    -fx-icon-size: 11;
+}
+
+.update-all-checkbox {
+    -fx-font-size: 13px;
+}
+
+.update-all-checkbox > .box {
+    -fx-min-width: 14;
+    -fx-min-height: 14;
+    -fx-pref-width: 14;
+    -fx-pref-height: 14;
+    -fx-max-width: 14;
+    -fx-max-height: 14;
+}
+
+.update-all-help {
+    -fx-font-size: 11.5px;
+    -fx-text-fill: -color-fg-muted;
+}
+
+/* Prototype line-height (1.5 at 11.5), scoped to this card. */
+.update-all-card .sync-fact-label,
+.update-all-card .sync-fact-value {
+    -fx-line-spacing: 6;
+}
+
+/* Variant confirmation read-only summary (#107): resulting install line and wrapping delta badges. */
+.variant-result {
+    -fx-font-size: 13px;
+    -fx-text-fill: -color-fg-default;
+}
+
+.variant-badges {
+    -fx-hgap: 6;
+    -fx-vgap: 6;
+}
+
+/* About dialog (#116): compact Apple-shaped sheet; body 24, hero gap 14, hairline facts, one
+ * neutral Close. Tokens only (#51/#103): no literal family, the prefix reuses .mono. */
+.modal-card.about-card {
+    -fx-padding: 0;
+    -fx-spacing: 0;
+}
+
+.about-body {
+    -fx-padding: 24 24 0 24;
+}
+
+.about-card .modal-foot {
+    -fx-padding: 20 24 18 24;
+}
+
+/* bug-001: the only footer action keeps the default-button role so Return dismisses, but
+ * dismissing is not the accent verb (buttons.md › Style). Primer paints `.button:default` with
+ * -color-accent-emphasis, so the card repaints it with neutral tokens, hover and pressed included. */
+.about-card .modal-foot .button:default {
+    -color-button-bg: -color-bg-default;
+    -color-button-fg: -color-fg-default;
+    -color-button-border: -color-border-default;
+    -color-button-bg-hover: -color-bg-hover;
+    -color-button-fg-hover: -color-fg-default;
+    -color-button-border-hover: -color-border-default;
+    -color-button-bg-focused: -color-bg-default;
+    -color-button-fg-focused: -color-fg-default;
+    -color-button-border-focused: -color-focus-ring;
+    -color-button-bg-pressed: -color-bg-hover;
+    -color-button-fg-pressed: -color-fg-default;
+    -color-button-border-pressed: -color-border-default;
+}
+
+.about-hero {
+    -fx-alignment: center-left;
+    -fx-spacing: 14;
+}
+
+.about-icon {
+    -fx-effect: dropshadow(gaussian, -color-shadow-pop, 10, 0.12, 0, 3);
+}
+
+.about-hero-name {
+    -fx-font-size: 20px;
+    -fx-font-weight: 600;
+    -fx-text-fill: -color-fg-default;
+}
+
+.about-hero-version {
+    -fx-font-size: 11.5px;
+    -fx-text-fill: -color-fg-muted;
+}
+
+.about-facts {
+    -fx-hgap: 12;
+    -fx-vgap: 6;
+    -fx-padding: 16 0 0 0;
+    -fx-border-color: -color-border-muted transparent transparent transparent;
+    -fx-border-width: 1 0 0 0;
+}
+
+.about-row-label {
+    -fx-min-width: 88;
+    -fx-pref-width: 88;
+    -fx-font-size: 11.5px;
+    -fx-text-fill: -color-fg-subtle;
+}
+
+.about-row-value-box {
+    -fx-spacing: 0;
+    -fx-alignment: baseline-left;
+}
+
+.about-row-value {
+    -fx-font-size: 12px;
+    -fx-text-fill: -color-fg-default;
+}
+
+.about-credit {
+    -fx-font-size: 11.5px;
+    -fx-text-fill: -color-fg-muted;
+    -fx-line-spacing: 2;
+}
+
+.about-credit-quiet {
+    -fx-font-size: 11px;
+    -fx-text-fill: -color-fg-subtle;
+    -fx-line-spacing: 1;
+}
+
+.about-link {
+    -fx-padding: 0;
+    -fx-font-size: 11.5px;
+    -fx-text-fill: -color-accent-fg;
+    -fx-underline: false;
+    -fx-border-width: 0;
+    -fx-graphic-text-gap: 5;
+}
+
+.about-link:hover {
+    -fx-underline: true;
+}
+
+.about-link .ikonli-font-icon {
+    -fx-icon-color: -color-accent-fg;
+    -fx-icon-size: 11;
+}
+
+
+.operation-log {
+    -fx-font-family: __mono_font__;
+    -fx-font-size: 11px;
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+}
+
+/*
+ * Cell text colour is owned by the Primer .list-view .list-cell rule: its cells are styled
+ * while detached from the scene graph, so any looked-up colour here would warn. Only the
+ * font and the transparent fill belong to the console.
+ */
+.operation-log .list-cell {
+    -fx-font-family: __mono_font__;
+    -fx-font-size: 11px;
+    -fx-background-color: transparent;
+    -fx-padding: 0 6 0 6;
+}
+
+.operation-log .list-cell:hover,
+.operation-log .list-cell:selected {
+    -fx-background-color: transparent;
+}
+
+.operation-log .virtual-flow,
+.operation-log .viewport {
+    -fx-background-color: transparent;
+}
+
+.empty-state {
+    -fx-padding: 32 16 32 16;
+    -fx-alignment: center;
+}
+
+.empty-state-icon {
+    -fx-icon-color: -color-fg-subtle;
+    -fx-icon-size: 40;
+}
+
+.empty-state-title {
+    -fx-text-fill: -color-fg-default;
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+}
+
+.empty-state-text {
+    -fx-text-fill: -color-fg-muted;
+    -fx-font-size: 12px;
+}
+
+.empty-state-action {
+    -fx-background-color: transparent;
+    -fx-text-fill: -color-accent-fg;
+    -fx-font-size: 12px;
+    -fx-padding: 2 6 2 6;
+    -fx-cursor: hand;
+}
+
+/* Flat inspector (#124): one divider, no card, pinned head/body/action split. */
+.inspector {
+    -fx-background-color: -color-bg-base;
+    -fx-border-color: transparent;
+    -fx-padding: 0;
+    -fx-background-insets: 0;
+}
+
+.inspector > .viewport {
+    -fx-background-color: -color-bg-base;
+}
+
+.inspector-body {
+    -fx-background-color: -color-bg-base;
+    -fx-padding: 12 18 0 16;
+    -fx-spacing: 10;
+}
+
+.inspector-pane {
+    -fx-background-color: -color-bg-base;
+    -fx-border-color: transparent transparent transparent -color-border-default;
+    -fx-border-width: 0 0 0 1;
+}
+
+/* Flat summary (#124): mono version, text state, plain links; no avatar, pill or chip. */
+.inspector-summary {
+    -fx-padding: 0 0 4 0;
+}
+
+.inspector-version {
+    -fx-font-size: 11px;
+    -fx-text-fill: -color-fg-muted;
+}
+
+.inspector-status-row {
+    -fx-padding: 2 0 2 0;
+}
+
+.inspector-state {
+    -fx-font-size: 11.5px;
+    -fx-text-fill: -color-fg-muted;
+}
+
+.inspector-state.state-active {
+    -fx-text-fill: -color-success-fg;
+}
+
+.inspector-state.state-outdated {
+    -fx-text-fill: -color-warning-fg;
+}
+
+.inspector-links {
+    -fx-padding: 0 0 4 0;
+}
+
+.inspector-link {
+    -fx-padding: 0;
+    -fx-font-size: 12px;
+    -fx-text-fill: -color-accent-fg;
+    -fx-underline: false;
+    -fx-border-width: 0;
+    -fx-graphic-text-gap: 4;
+}
+
+.inspector-link:hover {
+    -fx-underline: true;
+}
+
+.inspector-link .ikonli-font-icon {
+    -fx-icon-color: -color-accent-fg;
+    -fx-icon-size: 11;
+}
+
+.port-description {
+    -fx-font-size: 11.5px;
+    -fx-text-fill: -color-fg-muted;
+    -fx-line-spacing: 1.5;
+    -fx-padding: 0 0 8 0;
+}
+
+.homebrew-note {
+    -fx-background-color: -color-homebrew-subtle;
+    -fx-border-color: -color-homebrew-muted;
+    -fx-border-width: 1;
+    -fx-border-radius: 7;
+    -fx-background-radius: 7;
+    -fx-padding: 8 9 8 9;
+}
+
+.homebrew-note-icon .ikonli-font-icon {
+    -fx-icon-color: -color-homebrew-fg;
+    -fx-icon-size: 13;
+}
+
+.homebrew-note-title {
+    -fx-font-size: 10.5px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-homebrew-fg;
+}
+
+.homebrew-note-detail {
+    -fx-font-size: 10.5px;
+    -fx-text-fill: -color-homebrew-fg;
+    -fx-line-spacing: 1.4;
+}
+
+/* Pinned inspector head (#124): one-line name plus the collapse control, 18 px right inset. */
+.inspector-head {
+    -fx-padding: 8 18 8 16;
+    -fx-background-color: -color-bg-base;
+    -fx-border-color: transparent transparent -color-border-muted transparent;
+    -fx-border-width: 0 0 1 0;
+}
+
+/* Slim collapsed rail (#62): panel icon above a vertical Inspector label. */
+.inspector-rail {
+    -fx-pref-width: 30;
+    -fx-min-width: 30;
+    -fx-max-width: 30;
+    -fx-padding: 8 0 8 0;
+    -fx-background-color: -color-bg-base;
+    -fx-border-color: transparent transparent transparent -color-border-default;
+    -fx-border-width: 0 0 0 1;
+}
+
+.inspector-rail-button {
+    -fx-background-color: transparent;
+    -fx-padding: 4;
+}
+
+.inspector-rail-button:hover {
+    -fx-background-color: -color-bg-hover;
+}
+
+.inspector-rail-label {
+    -fx-font-size: 10px;
+    -fx-text-fill: -color-fg-muted;
+}
+
+/* No-selection state (#62): orb, headline and one explanatory sentence. */
+.empty-inspector {
+    -fx-padding: 20;
+    -fx-min-height: 260;
+    -fx-background-color: transparent;
+}
+
+.empty-inspector-orb {
+    -fx-min-width: 52;
+    -fx-min-height: 52;
+    -fx-pref-width: 52;
+    -fx-pref-height: 52;
+    -fx-background-color: -color-bg-inset;
+    -fx-background-radius: 15;
+    -fx-border-color: -color-border-default;
+    -fx-border-radius: 15;
+}
+
+.empty-inspector-orb .ikonli-font-icon {
+    -fx-icon-color: -color-fg-faint;
+    -fx-icon-size: 24;
+}
+
+.empty-inspector-title {
+    -fx-text-fill: -color-fg-default;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+}
+
+.empty-inspector-text {
+    -fx-text-fill: -color-fg-subtle;
+    -fx-font-size: 11px;
+    -fx-text-alignment: center;
+}
+
+/*
+ * Pinned action bar (#124): sibling of the scroll body, neutral Cancel left, centred 11 px
+ * summary, accent Apply right; 18 px side inset so neither verb hugs the pane border, no elevation.
+ */
+.inspector-actions {
+    -fx-background-color: -color-bg-base;
+    -fx-border-color: -color-border-default transparent transparent transparent;
+    -fx-border-width: 1 0 0 0;
+    -fx-padding: 8 18 8 18;
+}
+
+.inspector-change-summary {
+    -fx-text-fill: -color-fg-muted;
+    -fx-font-size: 11px;
+}
+
+.inspector-name {
+    -fx-text-fill: -color-fg-default;
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+}
+
+.inspector-section-title {
+    -fx-text-fill: -color-fg-muted;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-padding: 10 0 6 0;
+    -fx-border-color: -color-border-muted transparent transparent transparent;
+    -fx-border-width: 1 0 0 0;
+}
+
+.inspector-error {
+    -fx-text-fill: -color-warning-fg;
+    -fx-font-size: 12px;
+}
+
+.downloaded-version {
+    -fx-background-color: transparent;
+    -fx-padding: 4 0 4 0;
+}
+
+/* Inspector overview and build rows (#64): prototype meta-list / build-list geometry. */
+.meta-list {
+    -fx-spacing: 4;
+}
+
+.meta-row {
+    -fx-alignment: baseline-left;
+}
+
+.meta-caption {
+    -fx-min-width: 78;
+    -fx-text-fill: -color-fg-subtle;
+    -fx-font-size: 11px;
+}
+
+.meta-value {
+    -fx-text-fill: -color-fg-muted;
+    -fx-font-size: 11px;
+}
+
+.section-head {
+    -fx-alignment: center-left;
+}
+
+.section-count {
+    -fx-text-fill: -color-fg-faint;
+    -fx-font-family: __mono_font__;
+    -fx-font-size: 10px;
+}
+
+.section-note {
+    -fx-padding: 4 0 0 0;
+    -fx-font-size: 10.5px;
+}
+
+/* Version rows (#124): 32 px, radio + ellipsized mono version + text state + date + trash. */
+.build-row {
+    -fx-min-height: 32;
+    -fx-pref-height: 32;
+    -fx-padding: 0;
+}
+
+.build-row:hover {
+    -fx-background-color: -color-bg-hover;
+}
+
+.version-radio {
+    -fx-font-size: 13px;
+}
+
+.version-build {
+    -fx-font-size: 11px;
+    -fx-text-fill: -color-fg-muted;
+}
+
+.build-state {
+    -fx-font-size: 10.5px;
+    -fx-text-fill: -color-fg-subtle;
+}
+
+.build-state-active {
+    -fx-text-fill: -color-success-fg;
+}
+
+.trash-button {
+    -fx-background-color: transparent;
+    -fx-background-radius: 4;
+    -fx-border-color: transparent;
+    -fx-padding: 0;
+    -fx-min-width: 18;
+    -fx-pref-width: 18;
+    -fx-max-width: 18;
+    -fx-min-height: 18;
+    -fx-pref-height: 18;
+    -fx-max-height: 18;
+    -fx-alignment: center;
+}
+
+.trash-button .ikonli-font-icon {
+    -fx-icon-size: 13;
+    -fx-icon-color: -color-fg-subtle;
+}
+
+.trash-button:hover {
+    -fx-background-color: -color-bg-hover;
+}
+
+.trash-button:hover .ikonli-font-icon {
+    -fx-icon-color: -color-danger-fg;
+}
+
+/*
+ * Status badges (#52, #99). One Label-based primitive builds every pill; the tone classes below
+ * only alias looked-up tokens, so both themes share the rules. Geometry is the single source for
+ * every consumer (#102/#111 add modifiers, never redefine these): 20 px tall (macOS minimum control),
+ * pill radius, 10.5 px bold label (10 pt legibility floor), 9 px side insets and an optional 6 px
+ * leading status dot.
+ */
+.badge {
+    -fx-padding: 0 9 0 9;
+    -fx-background-radius: 999;
+    -fx-border-radius: 999;
+    -fx-border-width: 1;
+    -fx-border-color: transparent;
+    -fx-font-size: 10.5px;
+    -fx-font-weight: bold;
+    -fx-graphic-text-gap: 4;
+    -fx-min-height: 20;
+    -fx-pref-height: 20;
+    -fx-max-height: 20;
+}
+
+/* Health verdict (#102): only the icon gap and side padding change on top of the shared #99
+ * metrics; font size, height, radius and tone stay inherited so it cannot drift. */
+.badge.badge-verdict {
+    -fx-padding: 0 12 0 12;
+    -fx-graphic-text-gap: 5;
+}
+
+.badge-success {
+    -fx-background-color: -color-success-subtle;
+    -fx-text-fill: -color-success-fg;
+    -fx-border-color: -color-success-muted;
+}
+
+.badge-warning {
+    -fx-background-color: -color-warning-subtle;
+    -fx-text-fill: -color-warning-fg;
+    -fx-border-color: -color-warning-muted;
+}
+
+.badge-danger {
+    -fx-background-color: -color-danger-subtle;
+    -fx-text-fill: -color-danger-fg;
+    -fx-border-color: -color-danger-muted;
+}
+
+.badge-accent {
+    -fx-background-color: -color-accent-subtle;
+    -fx-text-fill: -color-accent-fg;
+    -fx-border-color: -color-accent-muted;
+}
+
+.badge-neutral {
+    -fx-background-color: -color-bg-inset;
+    -fx-text-fill: -color-fg-muted;
+    -fx-border-color: -color-border-muted;
+}
+
+.badge-new {
+    -fx-background-color: -color-accent-emphasis;
+    -fx-text-fill: -color-fg-emphasis;
+    -fx-border-color: transparent;
+}
+
+.badge-mono {
+    -fx-font-family: __mono_font__;
+}
+
+.status-dot {
+    -fx-min-width: 6;
+    -fx-min-height: 6;
+    -fx-pref-width: 6;
+    -fx-pref-height: 6;
+    -fx-max-width: 6;
+    -fx-max-height: 6;
+    -fx-background-radius: 999;
+    -fx-background-color: -color-fg-muted;
+}
+
+.badge-success .status-dot {
+    -fx-background-color: -color-success-fg;
+}
+
+.badge-warning .status-dot {
+    -fx-background-color: -color-warning-fg;
+}
+
+.badge-danger .status-dot {
+    -fx-background-color: -color-danger-fg;
+}
+
+.badge-accent .status-dot {
+    -fx-background-color: -color-accent-fg;
+}
+
+.badge-new .status-dot {
+    -fx-background-color: -color-fg-emphasis;
+}
+
+.badge-active {
+    -fx-background-color: -color-success-subtle;
+    -fx-text-fill: -color-success-fg;
+}
+
+.badge-inactive {
+    -fx-background-color: -color-neutral-subtle;
+    -fx-text-fill: -color-fg-muted;
+}
+
+.badge-outdated {
+    -fx-background-color: -color-warning-subtle;
+    -fx-text-fill: -color-warning-fg;
+}
+
+.installed-badge {
+    -fx-background-color: -color-accent-subtle;
+    -fx-text-fill: -color-accent-fg;
+}
+
+.ready-badge {
+    -fx-background-color: -color-success-subtle;
+    -fx-text-fill: -color-success-fg;
+}
+
+/* Build cost note (#124): flat top-rule note, no green/amber fill. */
+.build-banner {
+    -fx-padding: 10 0 0 0;
+    -fx-spacing: 2;
+    -fx-border-color: -color-border-muted transparent transparent transparent;
+    -fx-border-width: 1 0 0 0;
+}
+
+.build-badge {
+    -fx-font-weight: bold;
+}
+
+.build-banner-fast .label {
+    -fx-text-fill: -color-fg-muted;
+}
+
+.build-banner-heavy .label {
+    -fx-text-fill: -color-warning-fg;
+}
+
+.source-badge {
+    -fx-text-fill: -color-warning-fg;
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+}
+
+/* Amber Source build tag on variant rows (#124, AC4). */
+.source-build {
+    -fx-text-fill: -color-warning-fg;
+    -fx-font-size: 10.5px;
+}
+
+.variant-name {
+    -fx-font-family: __mono_font__;
+    -fx-font-size: 10.5px;
+    -fx-text-fill: -color-fg-default;
+}
+
+.variant-hint {
+    -fx-text-fill: -color-fg-muted;
+    -fx-font-size: 11px;
+}
+
+.variant-description {
+    -fx-text-fill: -color-fg-subtle;
+    -fx-font-size: 11px;
+}
+
+.operation-error {
+    -fx-text-fill: -color-danger-fg;
+    -fx-font-size: 11px;
+}
+
+/* Dependency links (#124): plain mono text separated by a middle dot, no chip fill. */
+.dep-chips {
+    -fx-hgap: 0;
+    -fx-vgap: 2;
+    -fx-padding: 2 0 4 0;
+}
+
+.dep-link {
+    -fx-font-family: __mono_font__;
+    -fx-font-size: 11px;
+    -fx-text-fill: -color-fg-muted;
+    -fx-underline: false;
+    -fx-border-width: 0;
+    -fx-padding: 0;
+    -fx-cursor: hand;
+}
+
+.dep-link:hover {
+    -fx-text-fill: -color-accent-fg;
+    -fx-underline: true;
+}
+
+.inspector-dependency-missing {
+    -fx-text-fill: -color-fg-faint;
+    -fx-cursor: default;
+}
+
+.depsep {
+    -fx-text-fill: -color-fg-subtle;
+    -fx-padding: 0 5 0 5;
+    -fx-font-size: 11px;
+}
+
+.inspector-dependency-link {
+    -fx-padding: 0;
+    -fx-cursor: hand;
+}
+
+/* Required By (#134): the same plain mono link as the dependency row, no web-blue underline. */
+.dependents-list {
+    -fx-padding: 2 0 4 0;
+}
+
+.inspector-dependent-name {
+    -fx-font-family: __mono_font__;
+    -fx-font-size: 11px;
+    -fx-text-fill: -color-fg-muted;
+    -fx-padding: 0;
+}
+
+/* Install preview: model-driven pane used by the Search route. */
+.install-preview {
+    -fx-background-color: -color-bg-subtle;
+}
+
+.install-preview > .install-preview-scroll,
+.install-preview .install-preview-scroll > .viewport {
+    -fx-background-color: transparent;
+}
+
+.preview-header {
+    -fx-padding: 2 0 0 0;
+}
+
+/* Pinned pane head (#125): Back only in compact, Close only in wide; 18 px trailing inset. */
+.preview-head {
+    -fx-padding: 2 18 8 0;
+    -fx-border-color: transparent transparent -color-border-muted transparent;
+    -fx-border-width: 0 0 1 0;
+}
+
+.preview-back {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-padding: 0 4 0 4;
+    -fx-font-size: 11.5px;
+    -fx-text-fill: -color-fg-muted;
+    -fx-graphic-text-gap: 2;
+    -fx-min-height: 22;
+}
+
+.preview-back .ikonli-font-icon {
+    -fx-icon-size: 11;
+    -fx-icon-color: -color-fg-muted;
+}
+
+.preview-back:hover {
+    -fx-background-color: -color-bg-hover;
+    -fx-text-fill: -color-fg-default;
+}
+
+.preview-close {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-padding: 0;
+    -fx-min-width: 22;
+    -fx-pref-width: 22;
+    -fx-max-width: 22;
+    -fx-min-height: 22;
+    -fx-pref-height: 22;
+    -fx-max-height: 22;
+    -fx-alignment: center;
+    -fx-background-radius: 5;
+}
+
+.preview-close .ikonli-font-icon {
+    -fx-icon-size: 13;
+    -fx-icon-color: -color-fg-subtle;
+}
+
+.preview-close:hover {
+    -fx-background-color: -color-bg-hover;
+}
+
+.preview-close:hover .ikonli-font-icon {
+    -fx-icon-color: -color-fg-default;
+}
+
+.preview-state-line {
+    -fx-font-size: 11.5px;
+}
+
+.preview-state {
+    -fx-text-fill: -color-fg-default;
+}
+
+.preview-state-category {
+    -fx-text-fill: -color-fg-muted;
+}
+
+.preview-mono {
+    -fx-font-family: __mono_font__;
+    -fx-font-size: 11px;
+    -fx-text-fill: -color-fg-muted;
+}
+
+.preview-version {
+    -fx-text-fill: -color-fg-muted;
+    -fx-font-family: __mono_font__;
+    -fx-font-size: 11px;
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+}
+
+.preview-link {
+    -fx-padding: 0;
+    -fx-font-size: 11px;
+}
+
+.preview-meta-row {
+    -fx-padding: 0 0 2 0;
+}
+
+.preview-meta-row > .muted {
+    -fx-min-width: 100;
+    -fx-font-size: 11px;
+}
+
+.preview-actionbar {
+    -fx-background-color: -color-bg-base;
+    -fx-border-color: -color-border-default transparent transparent transparent;
+    -fx-padding: 8 18 8 0;
+    -fx-spacing: 8;
+}
+
+.preview-actionbar .action-hint {
+    -fx-text-fill: -color-fg-muted;
+    -fx-font-size: 11px;
+}
+
+.compat-chip {
+    -fx-padding: 1 7 1 7;
+    -fx-background-radius: 999;
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+}
+
+.compat-ok {
+    -fx-background-color: -color-success-subtle;
+    -fx-text-fill: -color-success-fg;
+}
+
+.compat-bad {
+    -fx-background-color: -color-warning-subtle;
+    -fx-text-fill: -color-warning-fg;
+}
+
+.install-note {
+    -fx-text-fill: -color-fg-muted;
+    -fx-font-size: 10px;
+}
+
+/*
+ * #109 toolbar actions: three independent buttons – neutral Check for Updates and Clean, one
+ * trailing accent Update All. Icons follow the button text colour; the migration lock dims only
+ * the accent label, because the button stays clickable so the download-only path is reachable.
+ */
+.ports-toolbar .button > .ikonli-font-icon {
+    -fx-icon-color: -color-fg-default;
+}
+
+.ports-toolbar .button.accent > .ikonli-font-icon {
+    -fx-icon-color: -color-fg-emphasis;
+}
+
+/* Prototype primary (#124): 26 px tall. Vertical padding is zero so the 12 px label is not
+   clipped by the fixed height. */
+.ports-toolbar .button.accent {
+    -fx-min-height: 28;
+    -fx-pref-height: 28;
+    -fx-max-height: 28;
+    -fx-padding: 0 12 0 12;
+    -fx-font-size: 12px;
+}
+
+.ports-toolbar .accent.migration-locked > .text {
+    -fx-opacity: 0.55;
+}
+
+.toolbar-spinner {
+    -fx-progress-color: -color-fg-emphasis;
+}
+
+/* ------------------------------------------------------------------ settings */
+/* #127: one 660 px column of flat grouped rows – no cards, icons or shadows. */
+.settings-scroll {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
+.settings-scroll > .viewport {
+    -fx-background-color: transparent;
+}
+
+/* The 660 px column sits centred in the window; macOS settings panes are not left-anchored. */
+.settings-page {
+    -fx-background-color: -color-bg-base;
+    -fx-padding: 2 16 10 16;
+    -fx-alignment: top-center;
+}
+
+.settings-form {
+    -fx-max-width: 660;
+    -fx-alignment: top-left;
+    -fx-spacing: 4;
+}
+
+.settings-section {
+    -fx-spacing: 4;
+}
+
+.settings-section-title {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-fg-default;
+}
+
+.settings-section-lead {
+    -fx-font-size: 11.5px;
+    -fx-text-fill: -color-fg-muted;
+}
+
+.settings-group {
+    -fx-background-color: -color-bg-subtle;
+    -fx-background-radius: 9;
+    -fx-border-color: -color-border-default;
+    -fx-border-radius: 9;
+    -fx-border-width: 1;
+}
+
+.settings-row {
+    -fx-alignment: center-left;
+    -fx-spacing: 14;
+    -fx-min-height: 38;
+    -fx-padding: 6 12 6 12;
+}
+
+.settings-row-split {
+    -fx-border-color: -color-border-muted transparent transparent transparent;
+    -fx-border-width: 1 0 0 0;
+}
+
+.settings-row-main {
+    -fx-spacing: 2;
+}
+
+.settings-row-label {
+    -fx-font-size: 12.5px;
+    -fx-font-weight: 500;
+    -fx-text-fill: -color-fg-default;
+}
+
+.settings-row-label-mono {
+    -fx-font-family: __mono_font__;
+    -fx-font-size: 12px;
+    -fx-text-fill: -color-fg-default;
+}
+
+.settings-row-sub {
+    -fx-font-size: 11px;
+    -fx-text-fill: -color-fg-muted;
+}
+
+.settings-radio {
+    -fx-padding: 5 12 5 12;
+    -fx-background-color: transparent;
+    -fx-cursor: hand;
+}
+
+.settings-radio > .radio,
+.settings-radio:selected > .radio,
+.settings-radio:focused > .radio {
+    -fx-padding: 0;
+    -fx-min-width: 0;
+    -fx-pref-width: 0;
+    -fx-max-width: 0;
+    -fx-min-height: 0;
+    -fx-pref-height: 0;
+    -fx-max-height: 0;
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-border-color: transparent;
+    -fx-opacity: 0;
+}
+
+.settings-radio:hover,
+.settings-radio:selected {
+    -fx-background-color: transparent;
+}
+
+.settings-radio:focused {
+    -fx-effect: dropshadow(gaussian, -color-focus-ring, 4, 0.4, 0, 0);
+}
+
+.settings-radio-dot {
+    -fx-background-color: -color-bg-default;
+    -fx-background-radius: 999;
+    -fx-border-color: -color-border-strong;
+    -fx-border-radius: 999;
+    -fx-border-width: 1;
+}
+
+.settings-radio:selected .settings-radio-dot {
+    -fx-background-color: -color-accent-emphasis;
+    -fx-background-insets: 3.5;
+    -fx-border-color: -color-accent-emphasis;
+    -fx-border-width: 1;
+}
+
+.settings-tag {
+    -fx-font-size: 10px;
+    -fx-text-fill: -color-fg-muted;
+    -fx-background-color: -color-bg-inset;
+    -fx-background-radius: 4;
+    -fx-border-color: -color-border-muted;
+    -fx-border-radius: 4;
+    -fx-border-width: 1;
+    -fx-padding: 0 5 0 5;
+}
+
+.settings-path-row {
+    -fx-alignment: center-left;
+    -fx-spacing: 7;
+    -fx-padding: 6 0 0 0;
+}
+
+.settings-path-field {
+    -fx-font-family: __mono_font__;
+    -fx-font-size: 11px;
+    -fx-pref-height: 29;
+}
+
+.settings-quiet {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-text-fill: -color-fg-muted;
+    -fx-font-size: 11.5px;
+    -fx-padding: 4 7 4 7;
+}
+
+.settings-quiet:hover {
+    -fx-background-color: -color-bg-hover;
+    -fx-text-fill: -color-fg-default;
+}
+
+/* Destructive row action: Export's push-button shape, the system red role. */
+.settings-danger {
+    -fx-text-fill: -color-danger-fg;
+}
+
+.settings-danger:hover {
+    -fx-text-fill: -color-danger-fg;
+    -fx-background-color: -color-danger-subtle;
+}
+
+.settings-status {
+    -fx-font-size: 11px;
+    -fx-text-fill: -color-fg-muted;
+    -fx-graphic-text-gap: 6;
+    -fx-padding: 4 0 0 0;
+}
+
+.settings-status .ikonli-font-icon {
+    -fx-icon-size: 12px;
+}
+
+.settings-status.ok .ikonli-font-icon {
+    -fx-icon-color: -color-success-fg;
+}
+
+.settings-status.error {
+    -fx-text-fill: -color-danger-fg;
+}
+
+.settings-status.error .ikonli-font-icon {
+    -fx-icon-color: -color-danger-fg;
+}
+
+.settings-facts {
+    -fx-border-color: -color-border-muted transparent transparent transparent;
+    -fx-border-width: 1 0 0 0;
+}
+
+.settings-fact-row {
+    -fx-alignment: center-left;
+    -fx-spacing: 14;
+    -fx-padding: 4 12 4 12;
+}
+
+.settings-fact-row-split {
+    -fx-border-color: -color-border-muted transparent transparent transparent;
+    -fx-border-width: 1 0 0 0;
+}
+
+.settings-fact-key {
+    -fx-font-size: 11px;
+    -fx-text-fill: -color-fg-muted;
+    -fx-min-width: 158;
+    -fx-pref-width: 158;
+    -fx-max-width: 158;
+}
+
+.settings-fact-value {
+    -fx-font-family: __mono_font__;
+    -fx-font-size: 11px;
+    -fx-text-fill: -color-fg-default;
+    -fx-alignment: center-right;
+    -fx-text-overrun: ellipsis;
+}
+
+.settings-group-foot {
+    -fx-font-size: 10.5px;
+    -fx-text-fill: -color-fg-muted;
+    -fx-padding: 6 12 6 12;
+    -fx-border-color: -color-border-muted transparent transparent transparent;
+    -fx-border-width: 1 0 0 0;
+}
+
+.settings-actions {
+    -fx-spacing: 7;
+    -fx-alignment: center-right;
+}
+
+/* Guard (#126): one summary over four flat hairline-separated sections. */
+.guard-scroll {
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+    -fx-background-insets: 0;
+}
+
+.guard-scroll > .viewport {
+    -fx-background-color: transparent;
+}
+
+.guard-page {
+    -fx-background-color: -color-bg-base;
+    -fx-padding: 0 16 22 16;
+}
+
+.guard-toolbar {
+    -fx-spacing: 0;
+    -fx-alignment: center-right;
+}
+
+/* AC2: the shared tb-icon glyph is 18 px under AtlantaFX; Guard's refresh stays at 15 px. */
+#guardRefreshButton .ikonli-font-icon {
+    -fx-icon-size: 15px;
+}
+
+.guard-summary {
+    -fx-spacing: 10;
+    -fx-alignment: center-left;
+    -fx-padding: 12 0 11 0;
+}
+
+.guard-summary-icon {
+    -fx-min-width: 18;
+    -fx-pref-width: 18;
+    -fx-max-width: 18;
+    -fx-min-height: 18;
+    -fx-pref-height: 18;
+    -fx-max-height: 18;
+    -fx-alignment: center;
+    -fx-background-color: -color-bg-inset;
+    -fx-background-radius: 999;
+}
+
+.guard-summary-icon .ikonli-font-icon {
+    -fx-icon-size: 12;
+}
+
+.guard-summary-verdict {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-fg-default;
+}
+
+.guard-summary-age {
+    -fx-font-size: 11.5px;
+    -fx-text-fill: -color-fg-subtle;
+}
+
+.guard-section {
+    -fx-padding: 12 0 13 0;
+    -fx-border-color: -color-border-default transparent transparent transparent;
+    -fx-border-width: 1 0 0 0;
+}
+
+.guard-section-head {
+    -fx-spacing: 8;
+    -fx-alignment: center-left;
+}
+
+.guard-section-title {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-fg-default;
+}
+
+.guard-section-state {
+    -fx-font-size: 11.5px;
+    -fx-text-fill: -color-fg-muted;
+    -fx-graphic-text-gap: 6;
+}
+
+.guard-section-state .ikonli-font-icon {
+    -fx-icon-size: 13;
+}
+
+.guard-state-ok {
+    -fx-text-fill: -color-success-fg;
+}
+
+.guard-state-ok .ikonli-font-icon {
+    -fx-icon-color: -color-success-fg;
+}
+
+.guard-state-warn {
+    -fx-text-fill: -color-warning-fg;
+}
+
+.guard-state-warn .ikonli-font-icon {
+    -fx-icon-color: -color-warning-fg;
+}
+
+.guard-state-neutral {
+    -fx-text-fill: -color-fg-subtle;
+}
+
+.guard-state-neutral .ikonli-font-icon {
+    -fx-icon-color: -color-fg-subtle;
+}
+
+.guard-facts {
+    -fx-hgap: 20;
+    -fx-vgap: 8;
+    -fx-padding: 10 0 0 0;
+}
+
+.guard-fact {
+    -fx-min-width: 0;
+    -fx-max-width: infinity;
+}
+
+.guard-fact-label {
+    -fx-font-size: 10.5px;
+    -fx-text-fill: -color-fg-muted;
+}
+
+.guard-fact-value {
+    -fx-font-size: 12px;
+    -fx-text-fill: -color-fg-default;
+    -fx-text-overrun: ellipsis;
+    -fx-max-width: infinity;
+}
+
+.guard-fact-mono {
+    -fx-font-family: __mono_font__;
+    -fx-font-size: 11.5px;
+}
+
+.guard-section-lead {
+    -fx-font-size: 12.5px;
+    -fx-text-fill: -color-fg-muted;
+    -fx-max-width: 680;
+    -fx-padding: 8 0 0 0;
+}
+
+.guard-note {
+    -fx-font-size: 11px;
+    -fx-text-fill: -color-fg-muted;
+    -fx-max-width: 620;
+    -fx-padding: 7 0 0 0;
+}
+
+.guard-section-pending {
+    -fx-font-size: 11.5px;
+    -fx-text-fill: -color-fg-subtle;
+    -fx-padding: 6 0 0 0;
+}
+
+.guard-calm {
+    -fx-spacing: 8;
+    -fx-alignment: top-left;
+    -fx-padding: 12 0 0 0;
+}
+
+.guard-calm-icon .ikonli-font-icon {
+    -fx-icon-size: 16;
+    -fx-icon-color: -color-fg-subtle;
+}
+
+.guard-calm-title {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-fg-default;
+}
+
+.guard-calm-body {
+    -fx-font-size: 11.5px;
+    -fx-text-fill: -color-fg-muted;
+}
+
+.guard-actions {
+    -fx-spacing: 8;
+    -fx-alignment: center-left;
+    -fx-padding: 9 0 0 0;
+}
+
+.guard-actions .button {
+    -fx-min-height: 26;
+    -fx-pref-height: 26;
+    -fx-max-height: 26;
+    -fx-font-size: 11.5px;
+    -fx-padding: 0 11 0 11;
+}
+
+.guard-quiet-action {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-text-fill: -color-fg-muted;
+}
+
+.guard-quiet-action:hover {
+    -fx-background-color: -color-bg-hover;
+    -fx-text-fill: -color-fg-default;
+}
+
+.guard-run-line {
+    -fx-spacing: 8;
+    -fx-alignment: center-left;
+    -fx-padding: 12 0 0 0;
+}
+
+.guard-run-text {
+    -fx-font-size: 12px;
+    -fx-text-fill: -color-fg-muted;
+}
+
+.guard-spinner {
+    -fx-pref-width: 12;
+    -fx-pref-height: 12;
+    -fx-max-width: 12;
+    -fx-max-height: 12;
+    -fx-min-width: 12;
+    -fx-min-height: 12;
+}
+
+.guard-affected {
+    -fx-font-size: 11.5px;
+    -fx-padding: 6 0 0 0;
+}
+
+.guard-affected .text {
+    -fx-fill: -color-fg-muted;
+}
+
+.guard-affected .guard-mono {
+    -fx-font-family: __mono_font__;
+    -fx-font-size: 11px;
+    -fx-fill: -color-fg-default;
+}
+
+.guard-result-line {
+    -fx-font-size: 11px;
+    -fx-text-fill: -color-fg-muted;
+    -fx-padding: 4 0 0 0;
+}
+
+.guard-output {
+    -fx-background-color: -color-bg-inset;
+    -fx-background-radius: 8;
+    -fx-border-color: -color-border-default;
+    -fx-border-radius: 8;
+    -fx-border-width: 1;
+    -fx-padding: 0;
+}
+
+.guard-output-head {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-padding: 8 10 8 10;
+    -fx-font-size: 11px;
+    -fx-text-fill: -color-fg-muted;
+    -fx-graphic-text-gap: 7;
+    -fx-alignment: center-left;
+}
+
+.guard-output-head:hover {
+    -fx-text-fill: -color-fg-default;
+}
+
+.guard-output-title {
+    -fx-font-size: 11px;
+    -fx-text-fill: -color-fg-muted;
+}
+
+.guard-output-lines {
+    -fx-font-size: 10.5px;
+    -fx-text-fill: -color-fg-subtle;
+}
+
+.guard-output-body {
+    -fx-padding: 0;
+    -fx-border-color: -color-border-default transparent transparent transparent;
+    -fx-border-width: 1 0 0 0;
+}
+
+.guard-output-text {
+    -fx-font-family: __mono_font__;
+    -fx-font-size: 11px;
+    -fx-text-fill: -color-fg-muted;
+    -fx-background-color: -color-bg-base;
+    -fx-control-inner-background: -color-bg-base;
+    -fx-background-insets: 0;
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+    -fx-padding: 8 10 8 10;
+    -fx-pref-height: 230;
+    -fx-max-height: 230;
+}
+
+.guard-output-text .content {
+    -fx-background-color: -color-bg-base;
+}
+
+.guard-disclosure {
+    -fx-border-color: -color-border-muted transparent transparent transparent;
+    -fx-border-width: 1 0 0 0;
+    -fx-padding: 8 0 0 0;
+}
+
+.guard-disclosure-head {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-padding: 9 0 0 0;
+    -fx-font-size: 11.5px;
+    -fx-text-fill: -color-fg-muted;
+    -fx-graphic-text-gap: 7;
+}
+
+.guard-disclosure-head:hover {
+    -fx-text-fill: -color-fg-default;
+}
+
+.guard-disclosure-head:focused {
+    -fx-border-color: -color-focus-ring;
+    -fx-border-width: 1;
+    -fx-border-radius: 4;
+}
+
+.guard-disclosure-body {
+    -fx-padding: 8 0 0 17;
+}
+
+.guard-disclosure-text {
+    -fx-font-size: 11px;
+    -fx-text-fill: -color-fg-muted;
+}
+
+.guard-disclosure-mono {
+    -fx-font-family: __mono_font__;
+    -fx-font-size: 10.5px;
+    -fx-text-fill: -color-fg-default;
+}
+
+.guard-disclosure-snippet {
+    -fx-font-family: __mono_font__;
+    -fx-font-size: 10.5px;
+    -fx-padding: 7 9 7 9;
+    -fx-background-color: -color-bg-base;
+    -fx-background-radius: 5;
+    -fx-border-color: -color-border-muted;
+    -fx-border-radius: 5;
+    -fx-border-width: 1;
+    -fx-text-fill: -color-fg-muted;
+}
+
+.guard-disclosure-note {
+    -fx-font-size: 10.5px;
+    -fx-text-fill: -color-fg-faint;
+}
+
+.path-trace-line {
+    -fx-font-family: __mono_font__;
+    -fx-font-size: 10px;
+    -fx-text-fill: -color-fg-muted;
+}
+
+.path-trace-muted {
+    -fx-text-fill: -color-fg-subtle;
+}
+
+.guard-table-binary {
+    -fx-font-family: __mono_font__;
+    -fx-font-size: 11.5px;
+    -fx-text-fill: -color-fg-default;
+}
+
+.homebrew-path {
+    -fx-font-family: __mono_font__;
+    -fx-font-size: 11px;
+    -fx-text-fill: -color-fg-muted;
+}
+
+.homebrew-table {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-padding: 0;
+    -fx-table-cell-border-color: transparent;
+}
+
+.homebrew-table .column-header-background,
+.homebrew-table .column-header,
+.homebrew-table .filler {
+    -fx-background-color: transparent;
+}
+
+.homebrew-table .column-header {
+    -fx-border-color: transparent transparent -color-border-default transparent;
+    -fx-border-width: 0 0 1 0;
+}
+
+.homebrew-table .column-header .label {
+    -fx-text-fill: -color-fg-faint;
+    -fx-font-size: 10.5px;
+    -fx-font-weight: normal;
+    -fx-alignment: center-left;
+}
+
+.homebrew-table .table-row-cell {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent transparent -color-border-muted transparent;
+    -fx-border-width: 0 0 1 0;
+    -fx-padding: 0;
+}
+
+.homebrew-table .table-row-cell:last-visible {
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+}
+
+.homebrew-table .table-row-cell:filled:selected,
+.homebrew-table .table-row-cell:filled:hover {
+    -fx-background-color: transparent;
+}
+
+.homebrew-table .table-cell {
+    -fx-border-color: transparent;
+    -fx-padding: 5 12 5 0;
+    -fx-alignment: center-left;
+}
+
+.homebrew-table .table-cell:last-visible {
+    -fx-padding: 5 0 5 0;
+}
+
+/* Segmented appearance control (#71): inset track with an elevated selected pill. */
+.segmented {
+    -fx-spacing: 2;
+    -fx-padding: 2;
+    -fx-background-color: -color-bg-inset;
+    -fx-background-radius: 7;
+    -fx-border-color: -color-border-default;
+    -fx-border-radius: 7;
+    -fx-border-width: 1;
+}
+
+.segmented .toggle-button {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-background-radius: 5;
+    -fx-border-width: 0;
+    -fx-padding: 4 11 4 11;
+    -fx-font-size: 11px;
+    -fx-text-fill: -color-fg-muted;
+}
+
+.segmented .toggle-button:hover {
+    -fx-text-fill: -color-fg-default;
+}
+
+.segmented .toggle-button:selected {
+    -fx-background-color: -color-bg-elevated;
+    -fx-text-fill: -color-fg-default;
+    -fx-font-weight: bold;
+    -fx-effect: dropshadow(gaussian, -color-shadow-pop, 2, 0, 0, 1);
+}
+
+.segmented .toggle-button:focused {
+    -fx-border-color: -color-accent-emphasis;
+    -fx-border-radius: 5;
+    -fx-border-width: 1;
+}
+
+.settings-select {
+    -fx-font-size: 11.5px;
+    -fx-pref-height: 29;
+}
+
+.settings-switch {
+    -fx-label-padding: 0;
+}
+
+.settings-switch > .label-container > .label {
+    -fx-padding: 0;
+}
+
+.settings-switch:focused {
+    -fx-effect: dropshadow(gaussian, -color-focus-ring, 4, 0.4, 0, 0);
+}
+
+/* Clean sheet (#115) – flat sections, one type scale. */
+.clean-summary {
+    -fx-padding: 2 0 0 0;
+}
+
+.clean-total-label {
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-fg-muted;
+}
+
+.clean-total-value {
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-fg-default;
+}
+
+.clean-card {
+    -fx-background-color: -color-bg-subtle;
+    -fx-background-radius: 9;
+    -fx-padding: 6 12 6 12;
+}
+
+.clean-card-head {
+    -fx-alignment: top-left;
+}
+
+.clean-card-toggle {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-min-width: 20;
+    -fx-min-height: 20;
+    -fx-padding: 2 4 2 2;
+}
+
+.clean-card-toggle:focused .box {
+    -fx-effect: dropshadow(gaussian, -color-focus-ring, 4, 0.4, 0, 0);
+}
+
+.clean-card-count {
+    -fx-font-size: 11px;
+    -fx-text-fill: -color-fg-muted;
+}
+
+.clean-card-explain {
+    -fx-font-size: 11px;
+    -fx-text-fill: -color-fg-muted;
+    -fx-padding: 2 0 0 23;
+}
+
+.clean-card-size {
+    -fx-font-size: 11px;
+    -fx-text-fill: -color-fg-default;
+}
+
+.clean-items {
+    -fx-padding: 0 0 0 23;
+}
+
+.clean-item-row {
+    -fx-padding: 0;
+}
+
+.clean-item-name {
+    -fx-font-size: 11px;
+    -fx-text-fill: -color-fg-default;
+}
+
+.clean-item-size {
+    -fx-font-size: 11px;
+    -fx-text-fill: -color-fg-muted;
+}
+
+.clean-list {
+    -fx-font-size: 11px;
+    -fx-text-fill: -color-fg-muted;
+    -fx-padding: 2 0 0 23;
+}
+
+/* Disclosure lists: each box owns a bounded viewport; the body scrolls only when it overflows. */
+.clean-list-box {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+    -fx-focus-color: transparent;
+    -fx-faint-focus-color: transparent;
+}
+
+.clean-list-box > .viewport {
+    -fx-background-color: transparent;
+}
+
+.clean-list-box .scroll-bar:vertical {
+    -fx-pref-width: 8;
+}
+
+.clean-leaf-rows {
+    -fx-padding: 0;
+}
+
+.clean-leaf-row {
+    -fx-font-size: 11px;
+    -fx-text-fill: -color-fg-muted;
+    -fx-padding: 0 0 0 23;
+}
+
+.clean-disclosure {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0 0 0 23;
+    -fx-min-height: 0;
+    -fx-pref-height: 15;
+    -fx-font-size: 11px;
+    -fx-text-fill: -color-accent-fg;
+    -fx-alignment: center-left;
+}
+
+.clean-disclosure:focused {
+    -fx-effect: dropshadow(gaussian, -color-focus-ring, 4, 0.4, 0, 0);
+}
+
+.clean-warning {
+    -fx-font-size: 11px;
+    -fx-text-fill: -color-warning-fg;
+    -fx-graphic-text-gap: 6;
+}
+
+.clean-warning .ikonli-font-icon {
+    -fx-icon-color: -color-warning-fg;
+    -fx-icon-size: 13;
+}
+
+.clean-leaves-status {
+    -fx-font-size: 11px;
+    -fx-text-fill: -color-fg-muted;
+    -fx-alignment: center-left;
+    -fx-min-height: 44;
+    -fx-padding: 0 0 0 23;
+}
+
+.clean-spinner {
+    -fx-min-width: 12;
+    -fx-min-height: 12;
+    -fx-pref-width: 12;
+    -fx-pref-height: 12;
+    -fx-max-width: 12;
+    -fx-max-height: 12;
+    -fx-progress-color: -color-accent-emphasis;
+}
+
+.clean-foot-note {
+    -fx-font-size: 11px;
+    -fx-text-fill: -color-fg-muted;
+}
+
+.clean-foot-note .ikonli-font-icon {
+    -fx-icon-color: -color-fg-muted;
+    -fx-icon-size: 13;
+}
+
+/* Installed-row context menu rows. */
+.context-menu-row {
+    -fx-padding: 0;
+}
+
+.context-menu-label {
+    -fx-text-fill: -color-fg-default;
+}
+
+/* Keyboard shortcut chip (#52 primitive; kept from the #46 Copy Port Name menu). */
+.shortcut-chip {
+    -fx-background-color: -color-neutral-subtle;
+    -fx-background-radius: 5;
+    -fx-padding: 1 6 1 6;
+    -fx-font-family: __mono_font__;
+    -fx-font-size: 10px;
+    -fx-text-fill: -color-fg-muted;
+}
+
+.shortcut-chip-highlight,
+.table-row-cell:selected .shortcut-chip {
+    -fx-background-color: -color-bg-hover;
+    -fx-text-fill: -color-fg-default;
+}
+
+/* Scrollbar: token thumb on a transparent track, stronger on hover. */
+.scroll-bar {
+    -fx-background-color: transparent;
+}
+
+.scroll-bar .track {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+}
+
+.scroll-bar .thumb {
+    -fx-background-color: -color-scroll-thumb;
+    -fx-background-radius: 999;
+}
+
+.scroll-bar .thumb:hover,
+.scroll-bar .thumb:pressed {
+    -fx-background-color: -color-fg-faint;
+}
+
+.scroll-bar .increment-button,
+.scroll-bar .decrement-button {
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+}

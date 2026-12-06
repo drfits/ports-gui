@@ -1,0 +1,7 @@
+Checking for Xcode Command Line Tools... [SUCCESS]
+Checking for macports group... [SUCCESS]
+Checking for macports user... [SUCCESS]
+Checking for duplicate registry... [SUCCESS]
+Checking for $PATH... [SUCCESS]
+Checking for file '/opt/local/bin/port' on disk... [SUCCESS]
+Checking for disk space... [SUCCESS]

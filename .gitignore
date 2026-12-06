@@ -1,0 +1,48 @@
+target/
+!.mvn/wrapper/maven-wrapper.jar
+!.mvn/wrapper/maven-wrapper.properties
+
+### IntelliJ IDEA ###
+.idea/
+*.iws
+*.iml
+*.ipr
+
+### Eclipse ###
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+
+### NetBeans ###
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+build/
+
+### VS Code ###
+.vscode/
+
+### Mac OS ###
+.DS_Store
+
+### AI development tooling ###
+graphify-out/
+.opencode/worklog/**/screens/
+dist/
+*.hprof
+hs_err_pid*
+replay_pid*
+
+### Local runtime evidence ###
+*.log
+target/ui-screens/
+
+### Python ###
+__pycache__/
+*.pyc

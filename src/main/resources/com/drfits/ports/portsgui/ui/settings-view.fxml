@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<ScrollPane xmlns="http://javafx.com/javafx"
+            xmlns:fx="http://javafx.com/fxml"
+            fx:controller="com.drfits.ports.portsgui.ui.SettingsController"
+            fx:id="settingsScreen" fitToWidth="true" hbarPolicy="NEVER"
+            vbarPolicy="AS_NEEDED" styleClass="settings-scroll">
+    <VBox styleClass="settings-page">
+        <padding>
+            <Insets top="8" right="16" bottom="14" left="16"/>
+        </padding>
+        <VBox styleClass="settings-form" maxWidth="660" alignment="TOP_LEFT">
+
+            <VBox fx:id="menuBarSection" styleClass="settings-section" maxWidth="Infinity">
+                <Label fx:id="sectionMenuBarTitle" styleClass="settings-section-title"/>
+                <VBox styleClass="settings-group" maxWidth="Infinity">
+                    <HBox styleClass="settings-row">
+                        <VBox styleClass="settings-row-main" HBox.hgrow="ALWAYS" minWidth="0">
+                            <Label fx:id="traySwitchLabel" styleClass="settings-row-label"
+                                   wrapText="true" minWidth="0"/>
+                            <Label fx:id="traySwitchDescription" styleClass="settings-row-sub"
+                                   wrapText="true" minWidth="0"/>
+                        </VBox>
+                        <HBox fx:id="traySwitchSlot" alignment="CENTER_RIGHT"/>
+                    </HBox>
+                    <HBox styleClass="settings-row, settings-row-split">
+                        <VBox styleClass="settings-row-main" HBox.hgrow="ALWAYS" minWidth="0">
+                            <Label fx:id="closeToTraySwitchLabel" styleClass="settings-row-label"
+                                   wrapText="true" minWidth="0"/>
+                            <Label fx:id="closeToTraySwitchDescription" styleClass="settings-row-sub"
+                                   wrapText="true" minWidth="0"/>
+                        </VBox>
+                        <HBox fx:id="closeToTraySwitchSlot" alignment="CENTER_RIGHT"/>
+                    </HBox>
+                </VBox>
+            </VBox>
+
+            <VBox fx:id="updatesSection" styleClass="settings-section" maxWidth="Infinity">
+                <Label fx:id="sectionUpdatesTitle" styleClass="settings-section-title"/>
+                <Label fx:id="updatesLead" styleClass="settings-section-lead"
+                       wrapText="true" minWidth="0"/>
+                <VBox fx:id="updateModeSlot" styleClass="settings-group" maxWidth="Infinity"/>
+            </VBox>
+
+            <VBox fx:id="operationSection" styleClass="settings-section" maxWidth="Infinity">
+                <Label fx:id="sectionOperationTitle" styleClass="settings-section-title"/>
+                <VBox styleClass="settings-group" maxWidth="Infinity">
+                    <HBox styleClass="settings-row">
+                        <VBox styleClass="settings-row-main" HBox.hgrow="ALWAYS" minWidth="0">
+                            <Label fx:id="autoCloseSwitchLabel" styleClass="settings-row-label"
+                                   wrapText="true" minWidth="0"/>
+                            <Label fx:id="autoCloseSwitchDescription" styleClass="settings-row-sub"
+                                   wrapText="true" minWidth="0"/>
+                        </VBox>
+                        <HBox fx:id="autoCloseSwitchSlot" alignment="CENTER_RIGHT"/>
+                    </HBox>
+                </VBox>
+            </VBox>
+
+            <VBox fx:id="appearanceLanguageSection" styleClass="settings-section"
+                  maxWidth="Infinity">
+                <Label fx:id="sectionAppearanceLanguageTitle"
+                       styleClass="settings-section-title"/>
+                <VBox styleClass="settings-group" maxWidth="Infinity">
+                    <HBox styleClass="settings-row, settings-row-split">
+                        <Label fx:id="languageTitle" styleClass="settings-row-label"
+                               HBox.hgrow="ALWAYS" minWidth="0" maxWidth="Infinity"/>
+                        <ComboBox fx:id="languageChoice" styleClass="settings-select"
+                                  prefWidth="150" maxWidth="-Infinity"/>
+                    </HBox>
+                </VBox>
+            </VBox>
+
+            <VBox fx:id="macPortsSection" styleClass="settings-section" maxWidth="Infinity">
+                <Label fx:id="sectionMacPortsTitle" styleClass="settings-section-title"/>
+                <Label fx:id="macPortsLead" styleClass="settings-section-lead"
+                       wrapText="true" minWidth="0"/>
+                <VBox styleClass="settings-group" maxWidth="Infinity">
+                    <VBox styleClass="settings-row" maxWidth="Infinity">
+                        <VBox styleClass="settings-row-main" maxWidth="Infinity" minWidth="0">
+                            <Label fx:id="portPathLabel" styleClass="settings-row-label"
+                                   wrapText="true" minWidth="0"/>
+                            <Label fx:id="portPathSub" styleClass="settings-row-sub"
+                                   wrapText="true" minWidth="0"/>
+                            <HBox styleClass="settings-path-row" spacing="7"
+                                  alignment="CENTER_LEFT">
+                                <TextField fx:id="portPathField" styleClass="settings-path-field"
+                                           HBox.hgrow="ALWAYS" minWidth="0" maxWidth="Infinity"
+                                           onAction="#onPortPathCommitted"/>
+                                <Button fx:id="portPathChoose" mnemonicParsing="false"
+                                        onAction="#onChoosePortPath"/>
+                                <Button fx:id="portPathReset" styleClass="settings-quiet"
+                                        mnemonicParsing="false" onAction="#onResetPortPath"/>
+                            </HBox>
+                            <Label fx:id="portPathStatus" styleClass="settings-status"
+                                   wrapText="true" minWidth="0"/>
+                        </VBox>
+                    </VBox>
+                    <VBox fx:id="portFacts" styleClass="settings-facts" maxWidth="Infinity">
+                        <HBox styleClass="settings-fact-row" spacing="14">
+                            <Label fx:id="portPrefixKey" styleClass="settings-fact-key"/>
+                            <Label fx:id="portPrefixValue" styleClass="settings-fact-value"
+                                   HBox.hgrow="ALWAYS" minWidth="0" maxWidth="Infinity"
+                                   textOverrun="ELLIPSIS"/>
+                        </HBox>
+                        <HBox styleClass="settings-fact-row, settings-fact-row-split" spacing="14">
+                            <Label fx:id="portSourcesKey" styleClass="settings-fact-key"/>
+                            <Label fx:id="portSourcesValue" styleClass="settings-fact-value"
+                                   HBox.hgrow="ALWAYS" minWidth="0" maxWidth="Infinity"
+                                   textOverrun="ELLIPSIS"/>
+                        </HBox>
+                        <HBox styleClass="settings-fact-row, settings-fact-row-split" spacing="14">
+                            <Label fx:id="portIndexKey" styleClass="settings-fact-key"/>
+                            <Label fx:id="portIndexValue" styleClass="settings-fact-value"
+                                   HBox.hgrow="ALWAYS" minWidth="0" maxWidth="Infinity"
+                                   textOverrun="ELLIPSIS"/>
+                        </HBox>
+                    </VBox>
+                    <Label fx:id="portPathFoot" styleClass="settings-group-foot"
+                           wrapText="true" minWidth="0" maxWidth="Infinity"/>
+                </VBox>
+            </VBox>
+
+            <VBox fx:id="storageSection" styleClass="settings-section" maxWidth="Infinity">
+                <Label fx:id="sectionStorageTitle" styleClass="settings-section-title"/>
+                <Label fx:id="cacheLead" styleClass="settings-section-lead"
+                       wrapText="true" minWidth="0"/>
+                <VBox styleClass="settings-group" maxWidth="Infinity">
+                    <HBox styleClass="settings-row">
+                        <VBox styleClass="settings-row-main" HBox.hgrow="ALWAYS" minWidth="0">
+                            <Label fx:id="cacheSwitchLabel" styleClass="settings-row-label"
+                                   wrapText="true" minWidth="0"/>
+                            <Label fx:id="cacheSwitchDescription" styleClass="settings-row-sub"
+                                   wrapText="true" minWidth="0"/>
+                        </VBox>
+                        <HBox fx:id="cacheSwitchSlot" alignment="CENTER_RIGHT"/>
+                    </HBox>
+                    <HBox styleClass="settings-row">
+                        <VBox styleClass="settings-row-main" HBox.hgrow="ALWAYS" minWidth="0">
+                            <Label fx:id="cacheTitle" styleClass="settings-row-label"
+                                   wrapText="true" minWidth="0"/>
+                            <Label fx:id="cacheDetail" styleClass="settings-row-sub"
+                                   wrapText="true" minWidth="0"/>
+                        </VBox>
+                        <Button fx:id="cacheClearButton" styleClass="settings-danger"
+                                mnemonicParsing="false" onAction="#onClearCache"/>
+                    </HBox>
+                </VBox>
+            </VBox>
+
+            <VBox fx:id="myAppsSection" styleClass="settings-section" maxWidth="Infinity">
+                <Label fx:id="sectionMyAppsTitle" styleClass="settings-section-title"/>
+                <VBox styleClass="settings-group" maxWidth="Infinity">
+                    <HBox styleClass="settings-row">
+                        <VBox styleClass="settings-row-main" HBox.hgrow="ALWAYS" minWidth="0">
+                            <Label fx:id="myAppsLabel" styleClass="settings-row-label"
+                                   textOverrun="ELLIPSIS" minWidth="0" maxWidth="Infinity"/>
+                            <Label fx:id="myAppsSub" styleClass="settings-row-sub"
+                                   wrapText="true" minWidth="0"/>
+                        </VBox>
+                        <HBox fx:id="myAppsActions" styleClass="settings-actions"
+                              alignment="CENTER_RIGHT">
+                            <Button fx:id="myAppsExportButton" mnemonicParsing="false"
+                                    onAction="#onExportMyApps"/>
+                            <Button fx:id="myAppsImportButton" mnemonicParsing="false"
+                                    onAction="#onImportMyApps"/>
+                        </HBox>
+                    </HBox>
+                    <Label fx:id="myAppsNote" styleClass="settings-group-foot"
+                           wrapText="true" minWidth="0" maxWidth="Infinity"/>
+                </VBox>
+            </VBox>
+
+        </VBox>
+    </VBox>
+</ScrollPane>

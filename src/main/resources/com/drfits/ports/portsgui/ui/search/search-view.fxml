@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import com.drfits.ports.portsgui.ui.components.SearchField?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.CheckBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.MenuButton?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.TextFlow?>
+
+<VBox xmlns="http://javafx.com/javafx"
+      xmlns:fx="http://javafx.com/fxml"
+      fx:controller="com.drfits.ports.portsgui.ui.search.SearchController"
+      fx:id="searchRoot" styleClass="search-root" spacing="0">
+
+    <HBox fx:id="searchToolbar" styleClass="search-toolbar" spacing="10"
+          alignment="CENTER_LEFT" maxWidth="Infinity">
+        <Region minWidth="0" HBox.hgrow="ALWAYS"/>
+        <SearchField fx:id="searchEditor" minWidth="180" prefWidth="380" maxWidth="440"/>
+        <Region minWidth="0" HBox.hgrow="ALWAYS"/>
+    </HBox>
+
+    <HBox fx:id="searchMeta" styleClass="search-meta" minHeight="44" spacing="6"
+          alignment="CENTER_LEFT">
+        <padding>
+            <Insets top="0" right="16" bottom="0" left="16"/>
+        </padding>
+        <Label fx:id="metaLead" styleClass="search-meta-lead"/>
+        <Label fx:id="metaDetail" styleClass="search-meta-detail" wrapText="false"
+               maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+        <Region minWidth="8" HBox.hgrow="ALWAYS"/>
+        <HBox spacing="10" alignment="CENTER_RIGHT">
+            <MenuButton fx:id="categoryFilter" styleClass="category-popup"
+                        minWidth="120" prefWidth="170" maxWidth="240"/>
+            <CheckBox fx:id="hideLibraryCheck" selected="true" mnemonicParsing="false"/>
+        </HBox>
+    </HBox>
+
+    <StackPane fx:id="bodyStack" VBox.vgrow="ALWAYS">
+        <ScrollPane fx:id="curatedScroll" fitToWidth="true" hbarPolicy="NEVER"
+                    styleClass="search-body">
+            <VBox fx:id="curatedBody" styleClass="curated-body" spacing="12">
+                <HBox styleClass="catalog-head" spacing="10" alignment="BOTTOM_LEFT">
+                    <VBox spacing="3" HBox.hgrow="ALWAYS">
+                        <Label fx:id="catalogTitle" styleClass="catalog-title"/>
+                        <Label fx:id="catalogNote" styleClass="catalog-note" wrapText="true"/>
+                    </VBox>
+                </HBox>
+                <GridPane fx:id="curatedGrid" styleClass="curated-grid" hgap="12" vgap="12"/>
+                <Label fx:id="catalogEmpty" styleClass="empty-state-text" wrapText="true"
+                       visible="false" managed="false"/>
+            </VBox>
+        </ScrollPane>
+
+        <HBox fx:id="resultsLayout" styleClass="results-layout" spacing="12">
+            <padding>
+                <Insets top="14" right="16" bottom="16" left="16"/>
+            </padding>
+            <TableView fx:id="resultsTable" styleClass="search-results" HBox.hgrow="ALWAYS"
+                       minWidth="0">
+                <columns>
+                    <TableColumn fx:id="nameColumn" text="Port" minWidth="0" prefWidth="320"
+                                 sortable="false" reorderable="false"/>
+                    <TableColumn fx:id="categoryColumn" text="Category" minWidth="140"
+                                 prefWidth="210" maxWidth="210"
+                                 sortable="false" reorderable="false"/>
+                </columns>
+                <placeholder>
+                    <Label fx:id="resultsPlaceholder" styleClass="muted"/>
+                </placeholder>
+            </TableView>
+            <VBox fx:id="detailPanel" styleClass="search-preview"
+                  visible="false" managed="false"/>
+        </HBox>
+
+        <VBox fx:id="statePanel" styleClass="state-panel" alignment="CENTER" spacing="6"
+              visible="false" managed="false">
+            <Label fx:id="stateIcon" styleClass="state-icon"/>
+            <Label fx:id="stateTitle" styleClass="state-title"/>
+            <TextFlow fx:id="stateText" styleClass="state-text"/>
+            <Button fx:id="stateAction" styleClass="state-action" mnemonicParsing="false"/>
+        </VBox>
+    </StackPane>
+</VBox>

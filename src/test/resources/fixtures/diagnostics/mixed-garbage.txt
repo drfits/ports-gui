@@ -1,0 +1,4 @@
+hello world
+--->  an unknown progress line
+garbage @@@ not a port
+[SUCCESS]

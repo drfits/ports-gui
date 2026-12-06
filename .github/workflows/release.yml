@@ -1,0 +1,169 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag to build (v1, v1.2 or v1.2.3)
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref_name || inputs.tag }}
+  cancel-in-progress: false
+
+jobs:
+  test:
+    name: verify
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.tag || github.ref_name }}
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: maven
+
+      - name: Cache Maven wrapper distribution
+        uses: actions/cache@v6
+        with:
+          path: ~/.m2/wrapper
+          key: ${{ runner.os }}-${{ runner.arch }}-maven-wrapper-${{ hashFiles('.mvn/wrapper/maven-wrapper.properties') }}
+          restore-keys: |
+            ${{ runner.os }}-${{ runner.arch }}-maven-wrapper-
+
+      # The release must not ship a tree whose tests fail; the separate CI run on
+      # main is not part of this workflow and cannot gate the jobs below.
+      - name: Run the full verify
+        shell: bash
+        run: ./mvnw -B -ntp verify
+
+  build:
+    name: build (${{ matrix.arch }})
+    needs: test
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # macos-15 is arm64, macos-15-intel is x86_64. Both images ship a
+          # JDK 25 toolchain, but the workflow installs Temurin 25 for the build.
+          - os: macos-15
+            arch: arm64
+          - os: macos-15-intel
+            arch: x86_64
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.tag || github.ref_name }}
+          fetch-depth: 0
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: maven
+
+      - name: Cache Maven wrapper distribution
+        uses: actions/cache@v6
+        with:
+          path: ~/.m2/wrapper
+          key: ${{ runner.os }}-${{ runner.arch }}-maven-wrapper-${{ hashFiles('.mvn/wrapper/maven-wrapper.properties') }}
+          restore-keys: |
+            ${{ runner.os }}-${{ runner.arch }}-maven-wrapper-
+
+      - name: Build app bundle and dmg
+        shell: bash
+        env:
+          TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          set -euo pipefail
+          VERSION="${TAG#v}"
+          case "$VERSION" in
+            ''|*[!0-9.]*) echo "unexpected tag: $TAG" >&2; exit 1 ;;
+          esac
+          APP_VERSION="$VERSION" bash packaging/build-macos.sh
+
+          DMG="target/dist/ports-gui-$VERSION.dmg"
+          # build-macos.sh names the bundle after the product ("Ports GUI.app") and its
+          # name is not a release detail; take whatever .app it produced.
+          APP="$(find target/dist -maxdepth 1 -name '*.app' -print -quit)"
+          [ -f "$DMG" ] || { echo "missing $DMG" >&2; exit 1; }
+          [ -n "$APP" ] && [ -d "$APP" ] || { echo "no .app in target/dist" >&2; exit 1; }
+
+          mv "$DMG" "target/dist/ports-gui-$VERSION-${{ matrix.arch }}.dmg"
+          ditto -c -k --keepParent "$APP" "target/dist/ports-gui-$VERSION-${{ matrix.arch }}.app.zip"
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: ports-gui-${{ matrix.arch }}
+          path: |
+            target/dist/*.dmg
+            target/dist/*.app.zip
+          if-no-files-found: error
+
+  release:
+    name: publish release
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Create the GitHub release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          set -euo pipefail
+          # No checkout in this job: `gh` needs an explicit repository, otherwise it
+          # fails with "fatal: not a git repository".
+          REPO="$GITHUB_REPOSITORY"
+          cat > notes.md <<'NOTES'
+          Self-contained macOS builds of Ports GUI. Each DMG contains the application bundle
+          with its own Java runtime, so no JDK is needed on the machine.
+
+          | File | Architecture |
+          | --- | --- |
+          | `ports-gui-*-arm64.dmg` | Apple Silicon |
+          | `ports-gui-*-x86_64.dmg` | Intel |
+          | `*.app.zip` | the same bundle as a plain zip |
+
+          ## Install
+
+          1. Open the DMG and drag **Ports GUI** to `/Applications`.
+          2. The build is not signed or notarized yet, so macOS quarantines it. Clear the
+             attribute once:
+
+             ```bash
+             xattr -dr com.apple.quarantine "/Applications/Ports GUI.app"
+             ```
+
+          MacPorts is required for the app to do anything useful; without it the app reports an
+          honest "not found" state. Minimum macOS 11 Big Sur.
+          NOTES
+
+          if gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/* --clobber --repo "$REPO"
+            gh release edit "$TAG" --notes-file notes.md --repo "$REPO"
+          else
+            gh release create "$TAG" --verify-tag --repo "$REPO" \
+              --title "Ports GUI $TAG" --notes-file notes.md dist/*
+          fi
+          gh release view "$TAG" --repo "$REPO" --json url --jq .url

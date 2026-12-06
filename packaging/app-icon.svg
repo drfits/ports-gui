@@ -1,0 +1,64 @@
+<svg width="1024" height="1024" viewBox="0 0 1024 1024" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+        <!-- Глубокий градиент подложки macOS -->
+        <linearGradient id="bg" x1="512" y1="64" x2="512" y2="960" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#1E293B"/>
+            <stop offset="55%" stop-color="#0F172A"/>
+            <stop offset="100%" stop-color="#090D16"/>
+        </linearGradient>
+
+        <!-- Верхний световой блик -->
+        <radialGradient id="topGlow" cx="512" cy="140" r="620" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.28"/>
+            <stop offset="100%" stop-color="#38BDF8" stop-opacity="0"/>
+        </radialGradient>
+
+        <!-- Градиенты граней контейнера/пакета -->
+        <linearGradient id="topFace" x1="296" y1="260" x2="728" y2="480" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#FFFFFF"/>
+            <stop offset="100%" stop-color="#E2E8F0"/>
+        </linearGradient>
+        <linearGradient id="leftFace" x1="296" y1="390" x2="512" y2="760" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#CBD5E1"/>
+            <stop offset="100%" stop-color="#94A3B8"/>
+        </linearGradient>
+        <linearGradient id="rightFace" x1="728" y1="390" x2="512" y2="760" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#64748B"/>
+            <stop offset="100%" stop-color="#475569"/>
+        </linearGradient>
+
+        <!-- Мягкая тень под объектом -->
+        <filter id="dropShadow" x="200" y="220" width="624" height="620" filterUnits="userSpaceOnUse">
+            <feDropShadow dx="0" dy="26" stdDeviation="28" flood-color="#000000" flood-opacity="0.55"/>
+        </filter>
+    </defs>
+
+    <!-- Скругленный квадрат (macOS Squircle) -->
+    <rect x="64" y="64" width="896" height="896" rx="205" fill="url(#bg)"/>
+    <rect x="64" y="64" width="896" height="896" rx="205" fill="url(#topGlow)"/>
+    <rect x="66.5" y="66.5" width="891" height="891" rx="202.5" stroke="#FFFFFF" stroke-opacity="0.16"
+          stroke-width="5"/>
+
+    <!-- Главный символ: Изометрический пакет с CLI-шевроном -->
+    <g filter="url(#dropShadow)">
+        <!-- Верхняя грань -->
+        <path d="M512 264L728 386L512 508L296 386L512 264Z" fill="url(#topFace)"/>
+        <!-- Левая грань -->
+        <path d="M296 386L512 508V754L296 632V386Z" fill="url(#leftFace)"/>
+        <!-- Правая грань -->
+        <path d="M728 386L512 508V754L728 632V386Z" fill="url(#rightFace)"/>
+
+        <!-- Шов упаковки на верхней грани -->
+        <path d="M402 326L618 448" stroke="#0F172A" stroke-opacity="0.22" stroke-width="16" stroke-linecap="round"/>
+
+        <!-- Символ терминала (>_) на левой грани пакета -->
+        <path d="M352 496L404 552L352 582" stroke="#0F172A" stroke-width="22" stroke-linecap="round"
+              stroke-linejoin="round"/>
+        <path d="M422 612L468 638" stroke="#0F172A" stroke-width="22" stroke-linecap="round"/>
+    </g>
+
+    <!-- Зеленый индикатор активного статуса в стиле macOS -->
+    <circle cx="722" cy="316" r="56" fill="#0F172A"/>
+    <circle cx="722" cy="316" r="38" fill="#28CD41"/>
+    <circle cx="710" cy="304" r="10" fill="#FFFFFF" fill-opacity="0.45"/>
+</svg>

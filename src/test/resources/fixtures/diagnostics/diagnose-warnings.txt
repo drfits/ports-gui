@@ -1,0 +1,7 @@
+Checking for Xcode Command Line Tools... [SUCCESS]
+Checking for $PATH... [FAILED]
+Warning: Your $PATH environment variable does not currently include /opt/local/bin.
+Checking for Homebrew... [FAILED]
+Warning: it seems you have Homebrew installed on this system -- Because Homebrew installs its own copies of some Unix commands, it can shadow MacPorts binaries.
+Warning: found dylibs in your /usr/local/lib directory. These are known to cause problems.
+Checking for disk space... [SUCCESS]

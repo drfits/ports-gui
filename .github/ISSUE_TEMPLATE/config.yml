@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/drfits/ports-gui/security/advisories/new
+    about: Do not open a public issue for a vulnerability. Use private reporting.
+  - name: How to send a change
+    url: https://github.com/drfits/ports-gui/blob/main/CONTRIBUTING.md
+    about: This mirror takes changes through issues; pull requests are disabled.

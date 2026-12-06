@@ -1,0 +1,29 @@
+# Curated offline catalog for the Search screen.
+# Columns: port name, category id (developer|media|network|system), upstream English description.
+# Tab-separated; lines starting with # and malformed rows are ignored.
+# Port names are the exact MacPorts names; the list mixes CLI tools with desktop apps and never
+# repeats a tool macOS already ships (no unzip).
+git	developer	Distributed version control system
+python313	developer	Interpreted, interactive, object-oriented programming language
+ripgrep	developer	Line-oriented search tool that recursively searches directories
+fd	developer	Simple, fast and user-friendly alternative to find
+neovim	developer	Vim-fork focused on extensibility and usability
+jq	developer	Lightweight and flexible command-line JSON processor
+ffmpeg	media	Tools to convert, stream and manipulate audio and video files
+imagemagick	media	Tools and libraries to manipulate images in many formats
+gimp	media	GNU Image Manipulation Program
+inkscape	media	Vector graphics editor with SVG support
+mpv	media	Media player based on MPlayer and mplayer2
+VLC	media	Portable multimedia player for many audio and video formats
+curl	network	Tool for transferring files with URL syntax
+qBittorrent	network	Feature-rich BitTorrent client built on Qt and libtorrent
+openssh	network	OpenSSH secure shell and related tools
+gnupg2	network	GNU Privacy Guard implementation of OpenPGP
+rsync	network	Tool to synchronize files between systems
+wireshark4	network	Network protocol analyzer that captures and inspects packets
+htop	system	Interactive process viewer
+p7zip	system	7-Zip file archiver with high compression ratio
+KeePassXC	system	Cross-platform password manager
+tmux	system	Terminal multiplexer for several sessions in one terminal
+zsh	system	Z shell, a powerful interactive shell
+coreutils	system	GNU core utilities

@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.MenuBar?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import com.drfits.ports.portsgui.ui.toast.ToastHost?>
+<?import com.drfits.ports.portsgui.ui.components.ModalHost?>
+
+<StackPane xmlns="http://javafx.com/javafx"
+            xmlns:fx="http://javafx.com/fxml"
+            fx:controller="com.drfits.ports.portsgui.ui.MainController"
+            styleClass="app-root">
+    <BorderPane maxWidth="Infinity" maxHeight="Infinity">
+    <top>
+        <VBox>
+            <MenuBar fx:id="menuBar"/>
+            <HBox fx:id="mainToolbar" alignment="CENTER_LEFT" spacing="10"
+                  styleClass="toolbar" minHeight="44" prefHeight="44" maxHeight="44">
+                <padding>
+                    <Insets top="0" right="14" bottom="0" left="12"/>
+                </padding>
+                <Button fx:id="sidebarToggle" onAction="#onSidebarToggle"
+                        styleClass="tb-icon" mnemonicParsing="false"/>
+                <HBox fx:id="toolbarSlot" spacing="10" alignment="CENTER_LEFT"
+                      minWidth="0" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+            </HBox>
+        </VBox>
+    </top>
+
+    <left>
+        <VBox fx:id="sidebar" spacing="4" styleClass="sidebar">
+            <padding>
+                <Insets top="12" right="10" bottom="12" left="10"/>
+            </padding>
+            <Label fx:id="libraryLabel" text="Library" styleClass="side-label"/>
+            <VBox spacing="2" styleClass="nav-list">
+                <Button fx:id="portsButton" text="Installed" maxWidth="Infinity"
+                        styleClass="nav-button" mnemonicParsing="false"/>
+                <Button fx:id="searchButton" text="Search" maxWidth="Infinity"
+                        styleClass="nav-button" mnemonicParsing="false"/>
+                <Button fx:id="guardButton" text="Guard" maxWidth="Infinity"
+                        styleClass="nav-button" mnemonicParsing="false"/>
+                <Button fx:id="settingsButton" text="Settings" maxWidth="Infinity"
+                        styleClass="nav-button" mnemonicParsing="false"/>
+            </VBox>
+            <Region VBox.vgrow="ALWAYS" minHeight="16"/>
+            <VBox fx:id="markerLegendCard" spacing="0" prefWidth="168" styleClass="side-card">
+                <Label fx:id="markerLegendTitle" minWidth="0" maxWidth="Infinity"
+                       styleClass="side-card-title"/>
+                <VBox spacing="6" styleClass="side-legend">
+                    <HBox spacing="6" alignment="CENTER_LEFT">
+                        <Label text="U" alignment="CENTER"
+                               styleClass="row-marker, row-marker-update"/>
+                        <Label fx:id="markerLegendUpdate" minWidth="0" maxWidth="Infinity"
+                               wrapText="true" styleClass="side-legend-text"
+                               HBox.hgrow="ALWAYS"/>
+                    </HBox>
+                    <HBox spacing="6" alignment="CENTER_LEFT">
+                        <Label text="HB" alignment="CENTER"
+                               styleClass="row-marker, row-marker-homebrew"/>
+                        <Label fx:id="markerLegendHomebrew" minWidth="0" maxWidth="Infinity"
+                               wrapText="true" styleClass="side-legend-text"
+                               HBox.hgrow="ALWAYS"/>
+                    </HBox>
+                    <HBox spacing="6" alignment="CENTER_LEFT">
+                        <Label text="N/A" alignment="CENTER"
+                               styleClass="row-marker, row-marker-inactive"/>
+                        <Label fx:id="markerLegendInactive" minWidth="0" maxWidth="Infinity"
+                               wrapText="true" styleClass="side-legend-text"
+                               HBox.hgrow="ALWAYS"/>
+                    </HBox>
+                </VBox>
+            </VBox>
+            <VBox fx:id="masterDetailCard" spacing="0" prefWidth="168" styleClass="side-card">
+                <Label fx:id="masterDetailTitle" minWidth="0" maxWidth="Infinity"
+                       styleClass="side-card-title"/>
+                <Label fx:id="masterDetailBody" minWidth="0" minHeight="0" maxWidth="Infinity"
+                       wrapText="true" styleClass="side-card-body"/>
+            </VBox>
+            <HBox fx:id="sidebarFooterRow" spacing="8" alignment="CENTER_LEFT" styleClass="side-version">
+                <Label fx:id="sidebarProductLabel" text="Ports GUI" minWidth="0"
+                       styleClass="side-version-product"/>
+                <Region HBox.hgrow="ALWAYS" minWidth="4"/>
+                <Label fx:id="sidebarVersionLabel" minWidth="0"
+                       styleClass="side-version-value"/>
+            </HBox>
+        </VBox>
+    </left>
+
+    <center>
+        <StackPane styleClass="content">
+            <StackPane fx:id="contentHost"/>
+            <ToastHost fx:id="toastHost"
+                       pickOnBounds="false" maxWidth="-Infinity" maxHeight="-Infinity"
+                       StackPane.alignment="BOTTOM_LEFT">
+                <StackPane.margin>
+                    <Insets left="26" bottom="14"/>
+                </StackPane.margin>
+            </ToastHost>
+        </StackPane>
+    </center>
+
+    <bottom>
+        <VBox>
+            <HBox fx:id="baseOutdatedNotice" spacing="10" alignment="CENTER_LEFT"
+                  styleClass="base-notice" visible="false" managed="false">
+                <Label fx:id="baseOutdatedLabel" styleClass="base-notice-text"
+                       wrapText="true" minWidth="0"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Button fx:id="baseOutdatedButton" styleClass="base-notice-button"
+                        mnemonicParsing="false" onAction="#onSelfupdateBase"/>
+            </HBox>
+            <HBox fx:id="statusBar" alignment="CENTER_LEFT" spacing="7" styleClass="status-bar">
+                <padding>
+                    <Insets top="4" right="14" bottom="4" left="14"/>
+                </padding>
+                <HBox fx:id="footerMetrics" spacing="7" alignment="CENTER_LEFT"
+                      minWidth="0" maxWidth="Infinity">
+                    <Label fx:id="macPortsLabel" styleClass="status-text"
+                           minWidth="0" maxWidth="Infinity" textOverrun="ELLIPSIS"/>
+                    <Label text="·" styleClass="status-separator"/>
+                    <Label fx:id="prefixLabel" styleClass="status-mono"
+                           minWidth="0" maxWidth="Infinity" textOverrun="ELLIPSIS"/>
+                    <Label fx:id="prefixSeparator" text="·" styleClass="status-separator"/>
+                    <Label fx:id="installedLabel" styleClass="status-text"
+                           minWidth="0" maxWidth="Infinity" textOverrun="ELLIPSIS"/>
+                    <Label text="·" styleClass="status-separator"/>
+                    <Label fx:id="diskLabel" styleClass="status-text"
+                           minWidth="0" maxWidth="Infinity" textOverrun="ELLIPSIS"/>
+                    <Label fx:id="indexSeparator" text="·" styleClass="status-separator"/>
+                    <Button fx:id="indexSyncButton" styleClass="index-link"
+                            minWidth="0" maxWidth="Infinity" textOverrun="ELLIPSIS"
+                            mnemonicParsing="false" onAction="#onIndexSync"/>
+                    <HBox fx:id="lastRefreshGroup" spacing="7" alignment="CENTER_LEFT"
+                          minWidth="0" maxWidth="Infinity" visible="false" managed="false">
+                        <Label text="·" styleClass="status-separator"/>
+                        <Label fx:id="lastRefreshLabel" styleClass="status-text"
+                               minWidth="0" maxWidth="Infinity" textOverrun="ELLIPSIS"/>
+                    </HBox>
+                </HBox>
+                <HBox fx:id="operationIndicator" spacing="6" alignment="CENTER_LEFT"
+                      visible="false" managed="false">
+                    <Label fx:id="operationIndicatorLabel" styleClass="status-operation" minWidth="0"/>
+                    <Button fx:id="operationShowLogButton" styleClass="status-operation-button"
+                            mnemonicParsing="false" onAction="#onShowOperationLog"/>
+                </HBox>
+                <Region HBox.hgrow="ALWAYS"/>
+            </HBox>
+        </VBox>
+    </bottom>
+    </BorderPane>
+    <StackPane fx:id="operationLayer" styleClass="operation-host" pickOnBounds="false"
+               minWidth="0" minHeight="0" maxWidth="Infinity" maxHeight="Infinity"/>
+    <ModalHost fx:id="modalHost"/>
+</StackPane>
